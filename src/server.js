@@ -33,11 +33,13 @@ app.get("/api/health", async (_req, res) => {
 app.post("/api/auth/register", async (req, res) => {
   const username = String(req.body.username || "").trim();
   const password = String(req.body.password || "");
+
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username) || password.length < 12) {
     return res.status(400).json({
       error: "Username: 3-24 caratteri alfanumerici o _. Password: almeno 12 caratteri."
     });
   }
+
   try {
     const hash = await bcrypt.hash(password, 12);
     const result = await pool.query(
@@ -56,15 +58,18 @@ app.post("/api/auth/register", async (req, res) => {
 app.post("/api/auth/login", async (req, res) => {
   const username = String(req.body.username || "").trim();
   const password = String(req.body.password || "");
+
   try {
     const result = await pool.query(
       "SELECT id, username, password_hash FROM users WHERE username = $1",
       [username]
     );
     const user = result.rows[0];
+
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).json({ error: "Credenziali non valide." });
     }
+
     const token = jwt.sign({ sub: user.id, username: user.username }, JWT_SECRET, { expiresIn: "2h" });
     res.json({ user: { id: user.id, username: user.username }, token });
   } catch {
@@ -75,12 +80,14 @@ app.post("/api/auth/login", async (req, res) => {
 app.get("/api/me", async (req, res) => {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+
   try {
     const payload = jwt.verify(token, JWT_SECRET);
     const result = await pool.query(
       "SELECT id, username, created_at FROM users WHERE id = $1",
       [payload.sub]
     );
+
     if (!result.rowCount) return res.status(401).json({ error: "Sessione non valida." });
     res.json({ user: result.rows[0] });
   } catch {
@@ -88,6 +95,8 @@ app.get("/api/me", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`DollaDolla server listening on port ${PORT}`));
-process.on("SIGINT", async () => { await pool.end(); process.exit(0); });
-process.on("SIGTERM", async () => { await pool.end(); process.exit(0); });
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`ELYZAR server listening on port ${PORT}`));
+}
+
+module.exports = app;
