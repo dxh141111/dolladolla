@@ -8,20 +8,40 @@ const { Pool } = require("pg");
 const path = require("path");
 
 const app = express();
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const PORT = Number(process.env.PORT || 3000);
+const DATABASE_URL = process.env.DATABASE_URL;
 const JWT_SECRET = process.env.JWT_SECRET;
+const jwtConfigured = Boolean(JWT_SECRET && JWT_SECRET.length >= 32);
+const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL }) : null;
 
-if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  throw new Error("JWT_SECRET must be set to a random secret of at least 32 characters.");
+if (!jwtConfigured) {
+  console.error("JWT_SECRET is missing or shorter than 32 characters; auth endpoints are disabled.");
+}
+if (!pool) {
+  console.error("DATABASE_URL is not set; database endpoints are disabled.");
+}
+
+function requireConfig(_req, res, next) {
+  if (!jwtConfigured || !pool) {
+    return res.status(503).json({ error: "Servizio non configurato. Riprova più tardi." });
+  }
+  next();
 }
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "20kb" }));
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }));
+app.use(["/api/auth", "/api/me"], requireConfig);
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.get("/api/health", async (_req, res) => {
+  if (!pool || !jwtConfigured) {
+    return res.status(503).json({
+      status: "error",
+      database: pool ? "configured" : "missing DATABASE_URL",
+      auth: jwtConfigured ? "configured" : "missing JWT_SECRET"
+    });
+  }
   try {
     await pool.query("SELECT 1");
     res.json({ status: "ok", database: "connected", mode: "demo-credits-only" });
@@ -89,5 +109,11 @@ app.get("/api/me", async (req, res) => {
 });
 
 app.listen(PORT, () => console.log(`DollaDolla server listening on port ${PORT}`));
-process.on("SIGINT", async () => { await pool.end(); process.exit(0); });
-process.on("SIGTERM", async () => { await pool.end(); process.exit(0); });
+async function shutdown() {
+  if (pool) await pool.end();
+  process.exit(0);
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+
+module.exports = app;
