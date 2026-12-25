@@ -1,4 +1,4 @@
-# DOLLA DOLLA — progetto Android APK
+# ELYZAR — progetto Android APK
 
 Questa cartella contiene il progetto sorgente Android (Java + WebView). Non è ancora un APK compilato: per generarlo serve Android Studio con Android SDK installato.
 
