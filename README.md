@@ -1,4 +1,4 @@
-# DollaDolla - starter indipendente
+# ELYZAR - starter indipendente
 
 Questa prima base sposta l'infrastruttura fuori da Meta AI. Include:
 - server Node.js / Express;
@@ -38,4 +38,4 @@ di conformità nel paese in cui il servizio viene offerto.
 
 ## App Android
 
-Il progetto sorgente Android è nella cartella `android-app/`. Leggi `android-app/README-ANDROID.md` per configurare l'URL HTTPS e generare l'APK con Android Studio. Non è incluso un APK già compilato.
+Il progetto sorgente Android di ELYZAR è nella cartella `android-app/`. Leggi `android-app/README-ANDROID.md` per configurare l'URL HTTPS e generare l'APK con Android Studio. Non è incluso un APK già compilato.
