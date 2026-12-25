@@ -5,8 +5,8 @@ Questa cartella è una base di sviluppo rebrandizzata. Non è un prodotto pronto
 ## Contenuto
 - Server Node.js / Express con registrazione e login demo.
 - PostgreSQL e registro contabile iniziale per crediti esclusivamente virtuali.
-- Landing page ELYZAR e logo ufficiale fornito.
-- Progetto Android WebView di partenza, con identificativo `com.elyzar.app`.
+- Landing page ELYZAR e logo ufficiale fornito, serviti dalla cartella `public`.
+- Progetto Android WebView di partenza, con identificativo `com.dolladolla.app`.
 
 ## Avvio server
 1. Installare Node.js 20+ e PostgreSQL 14+.
@@ -20,6 +20,10 @@ Questa cartella è una base di sviluppo rebrandizzata. Non è un prodotto pronto
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `GET /api/me`
+
+## Test
+
+Eseguire `npm test` per verificare la pagina iniziale e il logo serviti dal server.
 
 ## Lavoro ancora necessario
 - Collegare frontend completo alle API; questa landing page è soltanto una schermata provvisoria.
@@ -37,6 +41,6 @@ I crediti sono solo demo. Non integrare depositi, prelievi, pagamenti o puntate 
 
 ## Deploy su Vercel
 
-Questa struttura serve la pagina statica dalla cartella `public` e instrada le richieste `/api/*` alla funzione serverless `api/index.js`. Impostare `JWT_SECRET` come variabile d'ambiente Vercel (almeno 32 caratteri casuali) e `DATABASE_URL` con una connessione PostgreSQL valida. Non inserire segreti nei file del repository. Dopo il caricamento dei file, eseguire un nuovo deployment.
+La pagina statica è nella cartella `public`; la funzione serverless `api/[...path].js` esporta la stessa applicazione Express usata in locale. Impostare `JWT_SECRET` come variabile d'ambiente Vercel (almeno 32 caratteri casuali) e `DATABASE_URL` con una connessione PostgreSQL valida. Non inserire segreti nei file del repository. Dopo il caricamento dei file, eseguire un nuovo deployment.
 
 La build è una base dimostrativa: non implementa giochi attivi, depositi, prelievi o gioco con denaro reale.

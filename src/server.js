@@ -88,6 +88,23 @@ app.get("/api/me", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`DollaDolla server listening on port ${PORT}`));
-process.on("SIGINT", async () => { await pool.end(); process.exit(0); });
-process.on("SIGTERM", async () => { await pool.end(); process.exit(0); });
+function start() {
+  const server = app.listen(PORT, () => console.log(`DollaDolla server listening on port ${PORT}`));
+  const shutdown = () => {
+    server.close(async () => {
+      try {
+        await pool.end();
+      } catch (error) {
+        console.error("Error closing the database pool.", error);
+        process.exitCode = 1;
+      }
+    });
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+  return server;
+}
+
+if (require.main === module) start();
+
+module.exports = { app, start };
