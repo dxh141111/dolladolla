@@ -1,34 +1,766 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
 <title>ELYZAR — Royal Gaming</title>
+
 <style>
-:root{--bg:#080808;--panel:#111;--panel2:#171717;--gold:#e9bd55;--gold2:#a87925;--red:#8d1720;--text:#f5f1e8;--muted:#aaa397;--line:#302719}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#382714 0,transparent 42%),var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}.top{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1180px)/2));background:#090909dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:4px;color:var(--gold);font-size:22px}.brand img{width:54px;height:54px;object-fit:contain}.status{font-size:12px;color:#b9b09f}.wrap{max-width:1180px;margin:auto;padding:34px 22px 70px}.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:26px;align-items:center;margin:18px 0 34px}.hero h1{font-size:clamp(36px,6vw,66px);line-height:.98;margin:0 0 16px;letter-spacing:2px}.gold{color:var(--gold)}.hero p{color:var(--muted);line-height:1.7;max-width:610px}.hero-logo{width:100%;max-width:330px;justify-self:end;filter:drop-shadow(0 15px 35px #000)}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}.panel{background:linear-gradient(145deg,#17130d,#101010 65%);border:1px solid var(--line);border-radius:16px;padding:25px;box-shadow:0 18px 50px #0007}.auth{max-width:440px;margin:10px auto 0}.auth h2{margin:0 0 8px;font-size:25px}.muted{color:var(--muted)}.field{display:block;margin:16px 0}.field span{display:block;color:#c8bead;font-size:12px;margin-bottom:8px}.field input{width:100%;padding:14px 15px;background:#090909;border:1px solid #3a3021;border-radius:9px;color:#fff;outline:none}.field input:focus{border-color:var(--gold)}.btn{border:0;border-radius:9px;padding:13px 18px;font-weight:800;background:linear-gradient(110deg,#f3d47b,#b7802a);color:#171006}.btn:disabled{opacity:.5;cursor:wait}.btn.secondary{background:#211b12;color:var(--gold);border:1px solid var(--line)}.wide{width:100%}.switch{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}.switch button{background:none;border:0;color:var(--gold);font-weight:700}.notice{padding:11px 13px;border-radius:8px;background:#251b0d;color:#e7c978;font-size:12px;line-height:1.5;margin-top:16px}.error{color:#ff8c8c}.hidden{display:none!important}.dash-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:10px 0 25px}.balance{font-size:30px;color:var(--gold);font-weight:800;margin-top:5px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.game{min-height:190px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(145deg,#302010,#12100d 65%);border:1px solid #4a3820;border-radius:14px;padding:20px}.game:before{content:"";position:absolute;width:150px;height:150px;border:1px solid #d2a64b33;border-radius:50%;right:-32px;top:-48px;box-shadow:0 0 0 14px #d2a64b0c,0 0 0 30px #d2a64b08}.game .icon{font-size:35px;margin-bottom:auto}.game h3{margin:20px 0 5px}.game p{color:var(--muted);font-size:13px;margin:0}.game button{margin-top:16px;align-self:flex-start}.section-title{display:flex;justify-content:space-between;align-items:end;margin:30px 0 15px}.section-title h2{margin:0}.foot{border-top:1px solid var(--line);padding:20px;text-align:center;color:#81796d;font-size:11px;line-height:1.6}.pill{font-size:11px;border:1px solid #5c4828;color:var(--gold);border-radius:30px;padding:6px 10px}.logout{background:transparent;border:1px solid #57452a;color:var(--gold);border-radius:8px;padding:9px 13px}.toast{margin-top:15px;font-size:13px;min-height:18px}
-@media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.hero-logo{justify-self:center;width:220px}.grid{grid-template-columns:1fr}.dash-head{align-items:flex-start;flex-direction:column}.top{height:66px}.brand img{width:44px;height:44px}.wrap{padding-top:22px}}
-</style></head>
+:root {
+  --bg:#080808;
+  --panel:#111;
+  --gold:#e9bd55;
+  --gold2:#a87925;
+  --text:#f5f1e8;
+  --muted:#aaa397;
+  --line:#302719;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% -20%,#382714 0,transparent 42%),var(--bg);
+  color:var(--text);
+  font:15px Inter,Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+button,input {font:inherit}
+button {cursor:pointer}
+
+.dice {
+  position:fixed;
+  z-index:-1;
+  color:#d9aa42;
+  opacity:.13;
+  pointer-events:none;
+  animation:float 12s ease-in-out infinite;
+  user-select:none;
+}
+
+.d1 {top:18%;left:5%;font-size:65px}
+.d2 {top:65%;right:7%;font-size:85px;animation-delay:2s}
+.d3 {top:40%;right:18%;font-size:42px;animation-delay:4s}
+.d4 {top:80%;left:14%;font-size:55px;animation-delay:1s}
+
+@keyframes float {
+  0%,100% {transform:translateY(0) rotate(0deg)}
+  50% {transform:translateY(-35px) rotate(18deg)}
+}
+
+.top {
+  height:76px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 max(22px,calc((100% - 1180px)/2));
+  background:#090909ee;
+  position:sticky;
+  top:0;
+  z-index:5;
+  backdrop-filter:blur(12px);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:900;
+  letter-spacing:4px;
+  color:var(--gold);
+  font-size:22px;
+}
+
+.brand img {width:54px;height:54px;object-fit:contain}
+
+.header-right {display:flex;align-items:center;gap:20px}
+
+.language {
+  background:#15110b;
+  border:1px solid var(--line);
+  color:var(--gold);
+  padding:9px 12px;
+  border-radius:8px;
+}
+
+.status {font-size:12px;color:#b9b09f}
+
+.wrap {
+  max-width:1180px;
+  margin:auto;
+  padding:34px 22px 70px;
+}
+
+.hero {
+  display:grid;
+  grid-template-columns:1.3fr .7fr;
+  gap:26px;
+  align-items:center;
+  margin:18px 0 34px;
+}
+
+.hero h1 {
+  font-size:clamp(36px,6vw,66px);
+  line-height:.98;
+  margin:0 0 16px;
+  letter-spacing:2px;
+}
+
+.gold {color:var(--gold)}
+
+.hero p {
+  color:var(--muted);
+  line-height:1.7;
+  max-width:610px;
+}
+
+.hero-logo {
+  width:100%;
+  max-width:330px;
+  justify-self:end;
+  filter:drop-shadow(0 15px 35px #000);
+}
+
+.eyebrow {
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+
+.panel {
+  background:linear-gradient(145deg,#17130d,#101010 65%);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:25px;
+  box-shadow:0 18px 50px #0007;
+}
+
+.auth {max-width:440px;margin:10px auto 0}
+
+.auth h2 {margin:0 0 8px;font-size:25px}
+
+.muted {color:var(--muted)}
+
+.field {display:block;margin:16px 0}
+
+.field span {
+  display:block;
+  color:#c8bead;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.field input {
+  width:100%;
+  padding:14px 15px;
+  background:#090909;
+  border:1px solid #3a3021;
+  border-radius:9px;
+  color:#fff;
+  outline:none;
+}
+
+.field input:focus {border-color:var(--gold)}
+
+.btn {
+  border:0;
+  border-radius:9px;
+  padding:13px 18px;
+  font-weight:800;
+  background:linear-gradient(110deg,#f3d47b,#b7802a);
+  color:#171006;
+}
+
+.btn:disabled {opacity:.5;cursor:wait}
+
+.btn.secondary {
+  background:#211b12;
+  color:var(--gold);
+  border:1px solid var(--line);
+}
+
+.wide {width:100%}
+
+.switch {
+  margin-top:18px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.switch button {
+  background:none;
+  border:0;
+  color:var(--gold);
+  font-weight:700;
+}
+
+.notice {
+  padding:11px 13px;
+  border-radius:8px;
+  background:#251b0d;
+  color:#e7c978;
+  font-size:12px;
+  line-height:1.5;
+  margin-top:16px;
+}
+
+.error {color:#ff8c8c}
+.hidden {display:none!important}
+
+.dash-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin:10px 0 25px;
+}
+
+.balance {
+  font-size:30px;
+  color:var(--gold);
+  font-weight:800;
+  margin-top:5px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:17px;
+}
+
+.game {
+  min-height:190px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  background:linear-gradient(145deg,#302010,#12100d 65%);
+  border:1px solid #4a3820;
+  border-radius:14px;
+  padding:20px;
+}
+
+.game:before {
+  content:"";
+  position:absolute;
+  width:150px;
+  height:150px;
+  border:1px solid #d2a64b33;
+  border-radius:50%;
+  right:-32px;
+  top:-48px;
+  box-shadow:0 0 0 14px #d2a64b0c,0 0 0 30px #d2a64b08;
+}
+
+.game .icon {font-size:35px;margin-bottom:auto}
+.game h3 {margin:20px 0 5px}
+.game p {color:var(--muted);font-size:13px;margin:0}
+.game button {margin-top:16px;align-self:flex-start}
+
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  margin:30px 0 15px;
+}
+
+.section-title h2 {margin:0}
+
+.foot {
+  border-top:1px solid var(--line);
+  padding:20px;
+  text-align:center;
+  color:#81796d;
+  font-size:11px;
+  line-height:1.6;
+}
+
+.pill {
+  font-size:11px;
+  border:1px solid #5c4828;
+  color:var(--gold);
+  border-radius:30px;
+  padding:6px 10px;
+}
+
+.logout {
+  background:transparent;
+  border:1px solid #57452a;
+  color:var(--gold);
+  border-radius:8px;
+  padding:9px 13px;
+}
+
+.toast {margin-top:15px;font-size:13px;min-height:18px}
+
+@media(max-width:760px) {
+  .hero {grid-template-columns:1fr;text-align:center}
+  .hero p {margin-inline:auto}
+  .hero-logo {justify-self:center;width:220px}
+  .grid {grid-template-columns:1fr}
+  .dash-head {align-items:flex-start;flex-direction:column}
+  .top {height:66px;padding:0 14px}
+  .brand {font-size:17px;letter-spacing:2px}
+  .brand img {width:44px;height:44px}
+  .header-right {gap:8px}
+  .status {display:none}
+  .wrap {padding-top:22px}
+}
+</style>
+</head>
+
 <body>
-<header class="top"><div class="brand"><img src="/elyzar-logo.png" alt="ELYZAR"><span>ELYZAR</span></div><div class="status" id="apiStatus">● Verifica server…</div></header>
+
+<div class="dice d1">⚄</div>
+<div class="dice d2">⚅</div>
+<div class="dice d3">⚂</div>
+<div class="dice d4">⚄</div>
+
+<header class="top">
+
+  <div class="brand">
+    <img src="/elyzar-logo.jpeg" alt="ELYZAR">
+    <span>ELYZAR</span>
+  </div>
+
+  <div class="header-right">
+
+    <select class="language" id="language">
+      <option value="it">🇮🇹 IT</option>
+      <option value="en">🇬🇧 EN</option>
+      <option value="sq">🇦🇱 SQ</option>
+    </select>
+
+    <div class="status" id="apiStatus">● Verifica server…</div>
+
+  </div>
+</header>
+
 <main class="wrap">
+
 <section id="authView">
-<div class="hero"><div><div class="eyebrow">The royal gaming experience</div><h1>ENTRA NEL<br><span class="gold">MONDO ELYZAR</span></h1><p>Una piattaforma di intrattenimento digitale con un'interfaccia premium. Accedi o crea il tuo account demo.</p><span class="pill">DEMO · CREDITI VIRTUALI</span></div><img class="hero-logo" src="/elyzar-logo.png" alt="Emblema ELYZAR 777"></div>
-<div class="panel auth"><div class="eyebrow">Area personale</div><h2 id="authTitle">Accedi</h2><p class="muted" id="authSub">Inserisci le tue credenziali per continuare.</p>
-<form id="authForm"><label class="field"><span>Nome utente</span><input id="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Il tuo username"></label><label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" minlength="12" required placeholder="Almeno 12 caratteri"></label><button class="btn wide" id="submitBtn">ACCEDI</button></form><div class="toast" id="authMessage" role="status"></div><div class="switch"><span id="switchText">Non hai un account?</span> <button id="switchMode" type="button">Registrati</button></div><div class="notice">Questa versione utilizza esclusivamente account e crediti dimostrativi. Non supporta depositi, prelievi o gioco con denaro reale.</div></div>
+
+  <div class="hero">
+
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow">The royal gaming experience</div>
+
+      <h1>
+        <span data-i18n="hero1">ENTRA NEL</span><br>
+        <span class="gold">MONDO ELYZAR</span>
+      </h1>
+
+      <p data-i18n="description">
+        Una piattaforma di intrattenimento digitale con un'interfaccia premium. Accedi o crea il tuo account demo.
+      </p>
+
+      <span class="pill">DEMO · CREDITI VIRTUALI</span>
+    </div>
+
+    <img class="hero-logo" src="/elyzar-logo.jpeg" alt="ELYZAR 777">
+
+  </div>
+
+  <div class="panel auth">
+
+    <div class="eyebrow" data-i18n="personal">Area personale</div>
+
+    <h2 id="authTitle">Accedi</h2>
+
+    <p class="muted" id="authSub" data-i18n="loginSub">
+      Inserisci le tue credenziali per continuare.
+    </p>
+
+    <form id="authForm">
+
+      <label class="field">
+        <span data-i18n="username">Nome utente</span>
+        <input id="username" autocomplete="username"
+        minlength="3" maxlength="24" required
+        placeholder="Il tuo username">
+      </label>
+
+      <label class="field">
+        <span data-i18n="password">Password</span>
+        <input id="password" type="password"
+        autocomplete="current-password"
+        minlength="12" required
+        placeholder="Almeno 12 caratteri">
+      </label>
+
+      <button class="btn wide" id="submitBtn" data-i18n="login">
+        ACCEDI
+      </button>
+
+    </form>
+
+    <div class="toast" id="authMessage" role="status"></div>
+
+    <div class="switch">
+      <span id="switchText" data-i18n="noAccount">Non hai un account?</span>
+      <button id="switchMode" type="button" data-i18n="register">Registrati</button>
+    </div>
+
+    <div class="notice" data-i18n="demoNotice">
+      Questa versione utilizza esclusivamente account e crediti dimostrativi. Non supporta depositi, prelievi o gioco con denaro reale.
+    </div>
+
+  </div>
+
 </section>
-<section id="dashboard" class="hidden"><div class="dash-head"><div><div class="eyebrow">Area giocatore</div><h1 style="margin:0">Bentornato, <span class="gold" id="welcomeName"></span></h1><div class="muted" style="margin-top:8px">Il tuo spazio ELYZAR</div></div><button class="logout" id="logoutBtn">Esci ↗</button></div>
-<div class="panel"><div class="eyebrow">Portafoglio demo</div><div class="balance">0 <small style="font-size:13px">CREDITI</small></div><p class="muted" style="margin-bottom:0">Saldo dimostrativo. Nessun valore monetario e nessuna possibilità di prelievo.</p></div>
-<div class="section-title"><div><div class="eyebrow">Selezione</div><h2>Giochi in evidenza</h2></div><span class="pill">DEMO</span></div>
-<div class="grid"><article class="game"><div class="icon">♛</div><h3>Royal Slots</h3><p>Slot demo · In preparazione</p><button class="btn secondary" disabled>PROSSIMAMENTE</button></article><article class="game"><div class="icon">♦</div><h3>Blackjack 21</h3><p>Carte demo · In preparazione</p><button class="btn secondary" disabled>PROSSIMAMENTE</button></article><article class="game"><div class="icon">🎡</div><h3>Roulette</h3><p>Ruota demo · In preparazione</p><button class="btn secondary" disabled>PROSSIMAMENTE</button></article></div>
-<div class="notice">I giochi non sono ancora attivi. Questa schermata è l'interfaccia iniziale collegata al sistema account; non rappresenta una piattaforma di gioco completa.</div>
+
+<section id="dashboard" class="hidden">
+
+  <div class="dash-head">
+
+    <div>
+      <div class="eyebrow" data-i18n="playerArea">Area giocatore</div>
+
+      <h1 style="margin:0">
+        <span data-i18n="welcome">Bentornato,</span>
+        <span class="gold" id="welcomeName"></span>
+      </h1>
+
+      <div class="muted" style="margin-top:8px" data-i18n="yourSpace">
+        Il tuo spazio ELYZAR
+      </div>
+    </div>
+
+    <button class="logout" id="logoutBtn" data-i18n="logout">
+      Esci ↗
+    </button>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="eyebrow" data-i18n="wallet">Portafoglio demo</div>
+
+    <div class="balance">
+      0 <small style="font-size:13px">CREDITI</small>
+    </div>
+
+    <p class="muted" style="margin-bottom:0" data-i18n="balanceNotice">
+      Saldo dimostrativo. Nessun valore monetario e nessuna possibilità di prelievo.
+    </p>
+
+  </div>
+
+  <div class="section-title">
+
+    <div>
+      <div class="eyebrow" data-i18n="selection">Selezione</div>
+      <h2 data-i18n="featured">Giochi in evidenza</h2>
+    </div>
+
+    <span class="pill">DEMO</span>
+
+  </div>
+
+  <div class="grid">
+
+    <article class="game">
+      <div class="icon">♛</div>
+      <h3>Royal Slots</h3>
+      <p data-i18n="slotsDesc">Slot demo · In preparazione</p>
+      <button class="btn secondary" disabled data-i18n="coming">PROSSIMAMENTE</button>
+    </article>
+
+    <article class="game">
+      <div class="icon">♦</div>
+      <h3>Blackjack 21</h3>
+      <p data-i18n="blackjackDesc">Carte demo · In preparazione</p>
+      <button class="btn secondary" disabled data-i18n="coming">PROSSIMAMENTE</button>
+    </article>
+
+    <article class="game">
+      <div class="icon">🎡</div>
+      <h3>Roulette</h3>
+      <p data-i18n="rouletteDesc">Ruota demo · In preparazione</p>
+      <button class="btn secondary" disabled data-i18n="coming">PROSSIMAMENTE</button>
+    </article>
+
+  </div>
+
+  <div class="notice" data-i18n="gamesNotice">
+    I giochi non sono ancora attivi. Questa schermata è l'interfaccia iniziale collegata al sistema account.
+  </div>
+
 </section>
-</main><footer class="foot">ELYZAR © 2026 · VERSIONE DI SVILUPPO<br>Solo intrattenimento dimostrativo. Nessun gioco con denaro reale.</footer>
+
+</main>
+
+<footer class="foot">
+ELYZAR © 2026 · VERSIONE DI SVILUPPO<br>
+<span data-i18n="footer">Solo intrattenimento dimostrativo. Nessun gioco con denaro reale.</span>
+</footer>
+
 <script>
-const $=id=>document.getElementById(id);let mode='login';let token=localStorage.getItem('elyzar_token');
-async function api(path,options={}){const res=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Richiesta non riuscita.');return data}
-function showDashboard(user){$('authView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('welcomeName').textContent=user.username}
-function showAuth(){ $('dashboard').classList.add('hidden');$('authView').classList.remove('hidden') }
-$('switchMode').onclick=()=>{mode=mode==='login'?'register':'login';$('authTitle').textContent=mode==='login'?'Accedi':'Crea account';$('authSub').textContent=mode==='login'?'Inserisci le tue credenziali per continuare.':'Scegli un nome utente e una password sicura.';$('submitBtn').textContent=mode==='login'?'ACCEDI':'CREA ACCOUNT';$('switchText').textContent=mode==='login'?'Non hai un account?':'Hai già un account?';$('switchMode').textContent=mode==='login'?'Registrati':'Accedi';$('password').value='';$('authMessage').textContent=''};
-$('authForm').onsubmit=async e=>{e.preventDefault();const b=$('submitBtn');b.disabled=true;$('authMessage').textContent='';try{const data=await api('/api/auth/'+(mode==='login'?'login':'register'),{method:'POST',body:JSON.stringify({username:$('username').value.trim(),password:$('password').value})});token=data.token;localStorage.setItem('elyzar_token',token);showDashboard(data.user)}catch(err){$('authMessage').textContent=err.message;$('authMessage').className='toast error'}finally{b.disabled=false}};
-$('logoutBtn').onclick=()=>{token=null;localStorage.removeItem('elyzar_token');showAuth()};
-(async()=>{try{await fetch('/api/health').then(r=>{if(!r.ok)throw 0;return r.json()});$('apiStatus').textContent='● Server operativo';$('apiStatus').style.color='#c5a65e'}catch{$('apiStatus').textContent='● Server non disponibile'}if(token){try{const d=await api('/api/me');showDashboard(d.user)}catch{localStorage.removeItem('elyzar_token');token=null}}})();
-</script></body></html>
+const translations = {
+
+it: {
+eyebrow:"The royal gaming experience",
+hero1:"ENTRA NEL",
+description:"Una piattaforma di intrattenimento digitale con un'interfaccia premium. Accedi o crea il tuo account demo.",
+personal:"Area personale",
+login:"ACCEDI",
+register:"Registrati",
+loginSub:"Inserisci le tue credenziali per continuare.",
+username:"Nome utente",
+password:"Password",
+noAccount:"Non hai un account?",
+demoNotice:"Questa versione utilizza esclusivamente account e crediti dimostrativi. Non supporta depositi, prelievi o gioco con denaro reale.",
+playerArea:"Area giocatore",
+welcome:"Bentornato,",
+yourSpace:"Il tuo spazio ELYZAR",
+logout:"Esci ↗",
+wallet:"Portafoglio demo",
+balanceNotice:"Saldo dimostrativo. Nessun valore monetario e nessuna possibilità di prelievo.",
+selection:"Selezione",
+featured:"Giochi in evidenza",
+slotsDesc:"Slot demo · In preparazione",
+blackjackDesc:"Carte demo · In preparazione",
+rouletteDesc:"Ruota demo · In preparazione",
+coming:"PROSSIMAMENTE",
+gamesNotice:"I giochi non sono ancora attivi. Questa schermata è l'interfaccia iniziale collegata al sistema account.",
+footer:"Solo intrattenimento dimostrativo. Nessun gioco con denaro reale."
+},
+
+en: {
+eyebrow:"The royal gaming experience",
+hero1:"ENTER THE",
+description:"A digital entertainment platform with a premium interface. Sign in or create your demo account.",
+personal:"Personal area",
+login:"SIGN IN",
+register:"Register",
+loginSub:"Enter your credentials to continue.",
+username:"Username",
+password:"Password",
+noAccount:"Don't have an account?",
+demoNotice:"This version uses demo accounts and virtual credits only. Deposits, withdrawals and real-money gaming are not supported.",
+playerArea:"Player area",
+welcome:"Welcome back,",
+yourSpace:"Your ELYZAR space",
+logout:"Logout ↗",
+wallet:"Demo wallet",
+balanceNotice:"Demo balance. No monetary value and no withdrawals.",
+selection:"Selection",
+featured:"Featured games",
+slotsDesc:"Demo slots · In preparation",
+blackjackDesc:"Demo cards · In preparation",
+rouletteDesc:"Demo wheel · In preparation",
+coming:"COMING SOON",
+gamesNotice:"Games are not active yet. This is the initial interface connected to the account system.",
+footer:"Demonstration entertainment only. No real-money gaming."
+},
+
+sq: {
+eyebrow:"Përvoja mbretërore e lojërave",
+hero1:"HYR NË",
+description:"Një platformë argëtimi dixhital me një ndërfaqe premium. Hyr ose krijo llogarinë tënde demo.",
+personal:"Zona personale",
+login:"HYR",
+register:"Regjistrohu",
+loginSub:"Vendos të dhënat e tua për të vazhduar.",
+username:"Emri i përdoruesit",
+password:"Fjalëkalimi",
+noAccount:"Nuk ke një llogari?",
+demoNotice:"Ky version përdor vetëm llogari demo dhe kredite virtuale. Nuk mbështet depozita, tërheqje ose lojë me para reale.",
+playerArea:"Zona e lojtarit",
+welcome:"Mirë se u ktheve,",
+yourSpace:"Hapësira jote ELYZAR",
+logout:"Dil ↗",
+wallet:"Portofoli demo",
+balanceNotice:"Bilanc demonstrues. Pa vlerë monetare dhe pa mundësi tërheqjeje.",
+selection:"Përzgjedhja",
+featured:"Lojërat e veçuara",
+slotsDesc:"Slot demo · Në përgatitje",
+blackjackDesc:"Letra demo · Në përgatitje",
+rouletteDesc:"Rrota demo · Në përgatitje",
+coming:"SË SHPEJTI",
+gamesNotice:"Lojërat nuk janë ende aktive. Kjo është ndërfaqja fillestare e lidhur me sistemin e llogarisë.",
+footer:"Vetëm argëtim demonstrues. Nuk ka lojëra me para reale."
+}
+
+};
+
+const $ = id => document.getElementById(id);
+
+let mode = "login";
+let token = localStorage.getItem("elyzar_token");
+
+function setLanguage(lang) {
+
+  const t = translations[lang] || translations.it;
+
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if(t[key]) el.textContent = t[key];
+  });
+
+  $("authTitle").textContent =
+    mode === "login" ? t.login : t.register;
+
+  $("authSub").textContent =
+    mode === "login" ? t.loginSub : t.password;
+
+  $("submitBtn").textContent =
+    mode === "login" ? t.login : t.register;
+
+  $("switchText").textContent =
+    mode === "login" ? t.noAccount : " ";
+
+  $("switchMode").textContent =
+    mode === "login" ? t.register : t.login;
+
+}
+
+$("language").addEventListener("change", e => {
+  setLanguage(e.target.value);
+});
+
+async function api(path, options = {}) {
+
+  const res = await fetch(path, {
+    ...options,
+    headers: {
+      "Content-Type":"application/json",
+      ...(token ? {Authorization:"Bearer "+token} : {}),
+      ...(options.headers || {})
+    }
+  });
+
+  let data = {};
+
+  try {data = await res.json()} catch {}
+
+  if(!res.ok) throw new Error(data.error || "Request failed.");
+
+  return data;
+}
+
+function showDashboard(user) {
+  $("authView").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("welcomeName").textContent = user.username;
+}
+
+function showAuth() {
+  $("dashboard").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+}
+
+$("switchMode").onclick = () => {
+
+  mode = mode === "login" ? "register" : "login";
+
+  $("password").value = "";
+  $("authMessage").textContent = "";
+
+  setLanguage($("language").value);
+
+};
+
+$("authForm").onsubmit = async e => {
+
+  e.preventDefault();
+
+  const button = $("submitBtn");
+
+  button.disabled = true;
+  $("authMessage").textContent = "";
+
+  try {
+
+    const data = await api(
+      "/api/auth/" + (mode === "login" ? "login" : "register"),
+      {
+        method:"POST",
+        body:JSON.stringify({
+          username:$("username").value.trim(),
+          password:$("password").value
+        })
+      }
+    );
+
+    token = data.token;
+
+    localStorage.setItem("elyzar_token",token);
+
+    showDashboard(data.user);
+
+  } catch(err) {
+
+    $("authMessage").textContent = err.message;
+    $("authMessage").className = "toast error";
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+};
+
+$("logoutBtn").onclick = () => {
+
+  token = null;
+
+  localStorage.removeItem("elyzar_token");
+
+  showAuth();
+
+};
+
+(async () => {
+
+  try {
+
+    const response = await fetch("/api/health");
+
+    if(!response.ok) throw new Error();
+
+    $("apiStatus").textContent = "● Server operativo";
+
+    $("apiStatus").style.color = "#c5a65e";
+
+  } catch {
+
+    $("apiStatus").textContent = "● Server non disponibile";
+
+  }
+
+  if(token) {
+
+    try {
+
+      const data = await api("/api/me");
+
+      showDashboard(data.user);
+
+    } catch {
+
+      localStorage.removeItem("elyzar_token");
+      token = null;
+
+    }
+
+  }
+
+})();
+
+setLanguage("it");
+</script>
+
+</body>
+</html>
