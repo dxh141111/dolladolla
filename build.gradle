@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application'
+}
+
+ def webAppUrl = project.findProperty('WEB_APP_URL') ?: ''
+
+android {
+    namespace 'com.elyzar.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.elyzar.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        buildConfigField 'String', 'WEB_APP_URL', '"' + webAppUrl.replace('\\', '\\\\').replace('"', '\\"') + '"'
+    }
+    buildFeatures { buildConfig true }
+}
