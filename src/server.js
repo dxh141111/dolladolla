@@ -52,10 +52,18 @@ app.post("/api/auth/register", async (req, res) => {
     res.status(201).json({ user, token, message: "Account demo creato." });
   } catch (err) {
     console.error("REGISTER_ERROR", {
-        code: err.code,
-        message: err.message,
-        detail: err.detail,
-        constraint: err.constraint
+      code: err.code,
+      message: err.message,
+      detail: err.detail,
+      constraint: err.constraint
+    });
+
+    if (err.code === "23505") {
+      return res.status(409).json({ error: "Nome utente già utilizzato." });
+    }
+
+    res.status(500).json({ error: "Errore durante la registrazione." });
+  }
     });
 
     if (err.code === "23505") {
