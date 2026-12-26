@@ -6,26 +6,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>ELYZAR — Royal Gaming</title>
-
 <style>
-:root {
-  --bg:#080808;--panel:#111;--gold:#e9bd55;
-  --text:#f5f1e8;--muted:#aaa397;--line:#302719;
-}
+:root{--bg:#080808;--panel:#111;--gold:#e9bd55;--text:#f5f1e8;--muted:#aaa397;--line:#302719}
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;
-  background:radial-gradient(ellipse at 50% -20%,#382714 0,transparent 42%),var(--bg);
-  color:var(--text);font:15px Arial,sans-serif;overflow-x:hidden
-}
-button,input{font:inherit}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#382714 0,transparent 42%),var(--bg);color:var(--text);font:15px Arial,sans-serif;overflow-x:hidden}
+button,input,select{font:inherit}
 button{cursor:pointer}
-.top{
-  height:76px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 max(22px,calc((100% - 1180px)/2));
-  background:#090909ee;position:sticky;top:0;z-index:5
-}
+button:disabled{opacity:.5;cursor:not-allowed}
+.top{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1180px)/2));background:#090909ee;position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:4px;color:var(--gold);font-size:22px}
 .brand img{width:54px;height:54px;object-fit:contain}
 .header-right{display:flex;align-items:center;gap:15px}
@@ -44,10 +32,9 @@ button{cursor:pointer}
 .muted{color:var(--muted)}
 .field{display:block;margin:16px 0}
 .field span{display:block;color:#c8bead;font-size:12px;margin-bottom:8px}
-.field input{width:100%;padding:14px 15px;background:#090909;border:1px solid #3a3021;border-radius:9px;color:#fff;outline:none}
-.field input:focus{border-color:var(--gold)}
+.field input,.control{width:100%;padding:13px 14px;background:#090909;border:1px solid #3a3021;border-radius:9px;color:#fff;outline:none}
+.field input:focus,.control:focus{border-color:var(--gold)}
 .btn{border:0;border-radius:9px;padding:13px 18px;font-weight:800;background:linear-gradient(110deg,#f3d47b,#b7802a);color:#171006}
-.btn:disabled{opacity:.5;cursor:wait}
 .btn.secondary{background:#211b12;color:var(--gold);border:1px solid var(--line)}
 .wide{width:100%}
 .switch{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
@@ -69,6 +56,25 @@ button{cursor:pointer}
 .logout{background:transparent;border:1px solid #57452a;color:var(--gold);border-radius:8px;padding:9px 13px}
 .toast{margin-top:15px;font-size:13px;min-height:18px}
 .foot{border-top:1px solid var(--line);padding:20px;text-align:center;color:#81796d;font-size:11px;line-height:1.6}
+.game-view{margin-top:25px}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.game-top h2{margin:0}
+.game-actions{display:flex;gap:10px;flex-wrap:wrap}
+.game-box{max-width:700px;margin:20px auto;text-align:center}
+.game-result{font-size:23px;color:var(--gold);font-weight:bold;min-height:35px;margin:20px 0}
+.game-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px auto;max-width:450px;text-align:left}
+.game-controls label{font-size:12px;color:var(--muted)}
+.game-controls input,.game-controls select{margin-top:7px}
+.slot-reels{display:flex;justify-content:center;gap:12px;margin:28px 0}
+.reel{width:95px;height:95px;display:grid;place-items:center;background:#090909;border:2px solid #725321;border-radius:13px;font-size:35px}
+.cards{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+.card{background:#f4f0e8;color:#171717;width:65px;height:92px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold;box-shadow:0 4px 12px #0008}
+.card.red{color:#c21d29}
+.hand-title{color:var(--gold);margin-top:20px}
+.roulette-number{font-size:60px;font-weight:bold;color:var(--gold);margin:20px}
+.history-list{display:grid;gap:8px}
+.history-item{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#0b0b0b;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.win{color:#78d69a}.loss{color:#ff8585}
 @media(max-width:760px){
 .hero{grid-template-columns:1fr;text-align:center}
 .hero p{margin-inline:auto}
@@ -81,10 +87,11 @@ button{cursor:pointer}
 .header-right{gap:8px}
 .status{display:none}
 .wrap{padding-top:22px}
+.game-controls{grid-template-columns:1fr}
+.reel{width:75px;height:75px}
 }
 </style>
 </head>
-
 <body>
 <header class="top">
   <div class="brand">
@@ -112,52 +119,35 @@ button{cursor:pointer}
     </div>
     <img class="hero-logo" src="/elyzar-logo.jpeg" alt="ELYZAR">
   </div>
-
   <div class="panel auth">
     <div class="eyebrow">Area personale</div>
     <h2 id="authTitle">Accedi</h2>
     <p class="muted" id="authSub">Inserisci le tue credenziali per continuare.</p>
-
     <form id="authForm">
-      <label class="field">
+      <label class="field" id="identifierField">
         <span id="identifierLabel">Email oppure nome utente</span>
-        <input id="identifier" autocomplete="username" required
-          placeholder="Email oppure username">
+        <input id="identifier" autocomplete="username" required placeholder="Email oppure username">
       </label>
-
       <label class="field hidden" id="emailField">
         <span>Email</span>
-        <input id="email" type="email" autocomplete="email"
-          placeholder="La tua email">
+        <input id="email" type="email" autocomplete="email" placeholder="La tua email">
       </label>
-
       <label class="field hidden" id="usernameField">
         <span>Nome utente</span>
-        <input id="username" autocomplete="username"
-          minlength="3" maxlength="24" placeholder="Scegli uno username">
+        <input id="username" autocomplete="username" minlength="3" maxlength="24" placeholder="Scegli uno username">
       </label>
-
       <label class="field">
         <span>Password</span>
-        <input id="password" type="password"
-          autocomplete="current-password" minlength="12" required
-          placeholder="Almeno 12 caratteri">
+        <input id="password" type="password" autocomplete="current-password" minlength="12" required placeholder="Almeno 12 caratteri">
       </label>
-
       <button class="btn wide" id="submitBtn">ACCEDI</button>
     </form>
-
     <div class="toast" id="authMessage" role="status"></div>
-
     <div class="switch">
       <span id="switchText">Non hai un account?</span>
       <button id="switchMode" type="button">Registrati</button>
     </div>
-
-    <div class="notice">
-      Questa versione utilizza esclusivamente account e crediti dimostrativi.
-      Non supporta depositi, prelievi o gioco con denaro reale.
-    </div>
+    <div class="notice">Questa versione utilizza esclusivamente account e crediti dimostrativi. Non supporta depositi, prelievi o gioco con denaro reale.</div>
   </div>
 </section>
 
@@ -173,202 +163,455 @@ button{cursor:pointer}
 
   <div class="panel">
     <div class="eyebrow">Portafoglio demo</div>
-    <div class="balance"><span id="balance">0</span>
-      <small style="font-size:13px">CREDITI</small>
-    </div>
-    <p class="muted" style="margin-bottom:0">
-      Saldo dimostrativo. Nessun valore monetario e nessuna possibilità di prelievo.
-    </p>
+    <div class="balance"><span id="balance">0</span> <small style="font-size:13px">CREDITI</small></div>
+    <p class="muted" style="margin-bottom:0">Saldo dimostrativo. Nessun valore monetario e nessuna possibilità di prelievo.</p>
   </div>
 
   <div class="section-title">
-    <div>
-      <div class="eyebrow">Selezione</div>
-      <h2>Giochi in evidenza</h2>
-    </div>
+    <div><div class="eyebrow">Selezione</div><h2>Giochi disponibili</h2></div>
     <span class="pill">DEMO</span>
   </div>
 
   <div class="grid">
     <article class="game">
-      <div class="icon">♛</div>
-      <h3>Royal Slots</h3>
-      <p>Slot demo · In preparazione</p>
-      <button class="btn secondary" disabled>PROSSIMAMENTE</button>
+      <div class="icon">♛</div><h3>Royal Slots</h3>
+      <p>Slot demo · Gira i rulli</p>
+      <button class="btn secondary" onclick="openGame('slots')">GIOCA</button>
     </article>
     <article class="game">
-      <div class="icon">♦</div>
-      <h3>Blackjack 21</h3>
-      <p>Carte demo · In preparazione</p>
-      <button class="btn secondary" disabled>PROSSIMAMENTE</button>
+      <div class="icon">♦</div><h3>Blackjack 21</h3>
+      <p>Carte demo · Sfida il banco</p>
+      <button class="btn secondary" onclick="openGame('blackjack')">GIOCA</button>
     </article>
     <article class="game">
-      <div class="icon">🎡</div>
-      <h3>Roulette</h3>
-      <p>Ruota demo · In preparazione</p>
-      <button class="btn secondary" disabled>PROSSIMAMENTE</button>
+      <div class="icon">🎡</div><h3>Roulette</h3>
+      <p>Ruota demo · Scegli la puntata</p>
+      <button class="btn secondary" onclick="openGame('roulette')">GIOCA</button>
     </article>
   </div>
 
-  <div class="notice">
-    I giochi non sono ancora attivi. Questa schermata è l'interfaccia iniziale collegata al sistema account.
+  <section id="gameView" class="panel game-view hidden">
+    <div class="game-top">
+      <h2 id="gameTitle">Gioco</h2>
+      <div class="game-actions">
+        <button class="btn secondary" onclick="closeGame()">TORNA AI GIOCHI</button>
+      </div>
+    </div>
+    <div id="gameContent"></div>
+    <div class="toast" id="gameMessage" role="status"></div>
+  </section>
+
+  <div class="section-title">
+    <div><div class="eyebrow">Attività</div><h2>Storico partite</h2></div>
+    <button class="btn secondary" onclick="loadHistory()">AGGIORNA</button>
   </div>
+  <div class="panel">
+    <div id="historyList" class="history-list"><p class="muted">Caricamento storico…</p></div>
+  </div>
+
+  <div class="notice">ELYZAR utilizza esclusivamente crediti virtuali dimostrativi, privi di valore monetario. Non sono disponibili depositi o prelievi.</div>
 </section>
 </main>
 
-<footer class="foot">
-ELYZAR © 2026 · VERSIONE DI SVILUPPO<br>
-Solo intrattenimento dimostrativo. Nessun gioco con denaro reale.
-</footer>
+<footer class="foot">ELYZAR © 2026 · VERSIONE DI SVILUPPO<br>Solo intrattenimento dimostrativo. Nessun gioco con denaro reale.</footer>
 
 <script>
 const $ = id => document.getElementById(id);
-
 let mode = "login";
 let token = localStorage.getItem("elyzar_token");
+let currentGame = null;
+let blackjackSession = null;
+let blackjackBusy = false;
 
-function updateForm() {
-  const registering = mode === "register";
-
-  $("authTitle").textContent = registering ? "Crea account" : "Accedi";
-  $("authSub").textContent = registering
-    ? "Inserisci username, email e password."
-    : "Accedi con email oppure nome utente.";
-
-  $("submitBtn").textContent = registering ? "REGISTRATI" : "ACCEDI";
-  $("switchText").textContent = registering
-    ? "Hai già un account?" : "Non hai un account?";
-  $("switchMode").textContent = registering ? "Accedi" : "Registrati";
-
-  $("identifierField");
-  $("identifierLabel").textContent = registering
-    ? "Nome utente" : "Email oppure nome utente";
-
-  $("identifier").placeholder = registering
-    ? "Nome utente" : "Email oppure username";
-
-  $("identifier").value = "";
-  $("email").value = "";
-  $("username").value = "";
-  $("password").value = "";
-
-  $("emailField").classList.toggle("hidden", !registering);
-  $("usernameField").classList.toggle("hidden", !registering);
-
-  $("identifier").required = true;
-  $("email").required = registering;
-  $("username").required = registering;
+function setMessage(id,text,error=false){
+  $(id).textContent=text||"";
+  $(id).className="toast"+(error?" error":"");
 }
 
-function showDashboard(user) {
+function formatCredits(value){
+  return Number(value||0).toLocaleString("it-IT");
+}
+
+function updateBalance(value){
+  $("balance").textContent=formatCredits(value);
+}
+
+function updateForm(){
+  const registering=mode==="register";
+  $("authTitle").textContent=registering?"Crea account":"Accedi";
+  $("authSub").textContent=registering?"Inserisci username, email e password.":"Accedi con email oppure nome utente.";
+  $("submitBtn").textContent=registering?"REGISTRATI":"ACCEDI";
+  $("switchText").textContent=registering?"Hai già un account?":"Non hai un account?";
+  $("switchMode").textContent=registering?"Accedi":"Registrati";
+  $("identifierLabel").textContent="Email oppure nome utente";
+  $("identifier").placeholder="Email oppure username";
+  $("identifier").value="";
+  $("email").value="";
+  $("username").value="";
+  $("password").value="";
+  $("emailField").classList.toggle("hidden",!registering);
+  $("usernameField").classList.toggle("hidden",!registering);
+  $("identifierField").classList.toggle("hidden",registering);
+  $("identifier").required=!registering;
+  $("email").required=registering;
+  $("username").required=registering;
+}
+
+function showDashboard(user){
   $("authView").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-  $("welcomeName").textContent = user.username;
-  $("balance").textContent = Number(user.credits || 0).toLocaleString("it-IT");
+  $("welcomeName").textContent=user.username;
+  updateBalance(user.credits);
+  loadHistory();
 }
 
-function showAuth() {
+function showAuth(){
   $("dashboard").classList.add("hidden");
   $("authView").classList.remove("hidden");
+  $("gameView").classList.add("hidden");
 }
 
-async function api(path, options = {}) {
-  const res = await fetch(path, {
+async function api(path,options={}){
+  const res=await fetch(path,{
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? {Authorization: "Bearer " + token} : {}),
-      ...(options.headers || {})
+    headers:{
+      "Content-Type":"application/json",
+      ...(token?{Authorization:"Bearer "+token}:{}),
+      ...(options.headers||{})
     }
   });
-
-  let data = {};
-  try { data = await res.json(); } catch {}
-
-  if (!res.ok) throw new Error(data.error || "Errore nella richiesta.");
+  let data={};
+  try{data=await res.json()}catch{}
+  if(!res.ok)throw new Error(data.error||"Errore nella richiesta.");
   return data;
 }
 
-$("switchMode").onclick = () => {
-  mode = mode === "login" ? "register" : "login";
-  $("authMessage").textContent = "";
-  $("authMessage").className = "toast";
+async function refreshAccount(){
+  const data=await api("/api/me");
+  updateBalance(data.user.credits);
+  return data.user;
+}
+
+$("switchMode").onclick=()=>{
+  mode=mode==="login"?"register":"login";
+  setMessage("authMessage","");
   updateForm();
 };
 
-$("authForm").onsubmit = async e => {
+$("authForm").onsubmit=async e=>{
   e.preventDefault();
-
-  const button = $("submitBtn");
-  button.disabled = true;
-  $("authMessage").textContent = "";
-  $("authMessage").className = "toast";
-
-  try {
-    let body;
-
-    if (mode === "register") {
-      body = {
-        username: $("username").value.trim(),
-        email: $("email").value.trim(),
-        password: $("password").value
-      };
-    } else {
-      body = {
-        identifier: $("identifier").value.trim(),
-        password: $("password").value
-      };
-    }
-
-    const data = await api(
-      "/api/auth/" + mode,
-      {
-        method: "POST",
-        body: JSON.stringify(body)
-      }
-    );
-
-    token = data.token;
-    localStorage.setItem("elyzar_token", token);
-
+  const button=$("submitBtn");
+  button.disabled=true;
+  setMessage("authMessage","");
+  try{
+    const body=mode==="register"
+      ?{username:$("username").value.trim(),email:$("email").value.trim(),password:$("password").value}
+      :{identifier:$("identifier").value.trim(),password:$("password").value};
+    const data=await api("/api/auth/"+mode,{method:"POST",body:JSON.stringify(body)});
+    token=data.token;
+    localStorage.setItem("elyzar_token",token);
     showDashboard(data.user);
-
-  } catch(err) {
-    $("authMessage").textContent = err.message;
-    $("authMessage").className = "toast error";
-  } finally {
-    button.disabled = false;
+  }catch(err){
+    setMessage("authMessage",err.message,true);
+  }finally{
+    button.disabled=false;
   }
 };
 
-$("logoutBtn").onclick = () => {
-  token = null;
+$("logoutBtn").onclick=()=>{
+  token=null;
   localStorage.removeItem("elyzar_token");
+  currentGame=null;
+  blackjackSession=null;
   showAuth();
 };
 
-$("language").addEventListener("change", e => {
-  document.documentElement.lang = e.target.value;
+function closeGame(){
+  $("gameView").classList.add("hidden");
+  currentGame=null;
+  blackjackSession=null;
+}
+
+function openGame(game){
+  currentGame=game;
+  blackjackSession=null;
+  setMessage("gameMessage","");
+  $("gameView").classList.remove("hidden");
+  $("gameView").scrollIntoView({behavior:"smooth",block:"start"});
+
+  if(game==="slots")renderSlots();
+  if(game==="roulette")renderRoulette();
+  if(game==="blackjack")renderBlackjack();
+}
+
+function gameShell(title,html){
+  $("gameTitle").textContent=title;
+  $("gameContent").innerHTML=html;
+  setMessage("gameMessage","");
+}
+
+function betControl(){
+  return `<div class="game-controls">
+    <label>Puntata (crediti)
+      <input class="control" id="bet" type="number" min="1" max="10000" step="1" value="10">
+    </label>
+  </div>`;
+}
+
+function readBet(){
+  const bet=Number($("bet").value);
+  if(!Number.isSafeInteger(bet)||bet<1||bet>10000){
+    throw new Error("Inserisci una puntata intera tra 1 e 10.000 crediti.");
+  }
+  return bet;
+}
+
+function renderSlots(){
+  gameShell("♛ Royal Slots",`
+    <div class="game-box">
+      <p class="muted">Tre rulli. Il risultato viene generato dal server.</p>
+      ${betControl()}
+      <div class="slot-reels">
+        <div class="reel" id="reel1">?</div>
+        <div class="reel" id="reel2">?</div>
+        <div class="reel" id="reel3">?</div>
+      </div>
+      <div class="game-result" id="slotResult">Pronto a giocare?</div>
+      <button class="btn" id="spinBtn" onclick="playSlots()">GIRA I RULLI</button>
+      <p class="muted">Combinazioni: 3 uguali oppure 2 simboli uguali consecutivi.</p>
+    </div>`);
+}
+
+async function playSlots(){
+  const button=$("spinBtn");
+  button.disabled=true;
+  try{
+    const bet=readBet();
+    const data=await api("/api/games/slots",{method:"POST",body:JSON.stringify({bet})});
+    const icons={CHERRY:"🍒",LEMON:"🍋",BELL:"🔔",STAR:"⭐",DIAMOND:"💎"};
+    data.reels.forEach((symbol,i)=>$("reel"+(i+1)).textContent=icons[symbol]||symbol);
+    $("slotResult").textContent=data.payout>0
+      ?`VITTORIA · +${formatCredits(data.payout)} crediti`
+      :"Nessuna vincita questa volta";
+    updateBalance(data.credits);
+    await loadHistory();
+  }catch(err){setMessage("gameMessage",err.message,true)}
+  finally{button.disabled=false}
+}
+
+function renderRoulette(){
+  gameShell("🎡 Roulette",`
+    <div class="game-box">
+      <p class="muted">Scegli una modalità e prova la roulette europea 0–36.</p>
+      ${betControl()}
+      <div class="game-controls">
+        <label>Tipo di puntata
+          <select class="control" id="rouletteType" onchange="updateRouletteSelection()">
+            <option value="number">Numero (0–36)</option>
+            <option value="color">Colore</option>
+            <option value="parity">Pari o dispari</option>
+          </select>
+        </label>
+        <label>Selezione
+          <select class="control" id="rouletteSelection"></select>
+        </label>
+      </div>
+      <div class="roulette-number" id="rouletteResult">?</div>
+      <div class="game-result" id="rouletteMessage">Fai la tua scelta</div>
+      <button class="btn" id="rouletteBtn" onclick="playRoulette()">GIRA LA ROULETTE</button>
+    </div>`);
+  updateRouletteSelection();
+}
+
+function updateRouletteSelection(){
+  const type=$("rouletteType").value;
+  const select=$("rouletteSelection");
+  let values=[];
+  if(type==="number")values=Array.from({length:37},(_,i)=>[String(i),String(i)]);
+  if(type==="color")values=[["red","Rosso"],["black","Nero"]];
+  if(type==="parity")values=[["even","Pari"],["odd","Dispari"]];
+  select.innerHTML=values.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join("");
+}
+
+async function playRoulette(){
+  const button=$("rouletteBtn");
+  button.disabled=true;
+  try{
+    const bet=readBet();
+    const type=$("rouletteType").value;
+    const selection=type==="number"?Number($("rouletteSelection").value):$("rouletteSelection").value;
+    const data=await api("/api/games/roulette",{method:"POST",body:JSON.stringify({bet,type,selection})});
+    $("rouletteResult").textContent=data.number;
+    $("rouletteResult").style.color=data.color==="red"?"#ed5555":data.color==="black"?"#eee":"#4acb83";
+    $("rouletteMessage").textContent=data.won
+      ?`HAI VINTO · +${formatCredits(data.payout)} crediti`
+      :"Nessuna vincita";
+    updateBalance(data.credits);
+    await loadHistory();
+  }catch(err){setMessage("gameMessage",err.message,true)}
+  finally{button.disabled=false}
+}
+
+function renderBlackjack(){
+  gameShell("♦ Blackjack 21",`
+    <div class="game-box">
+      <p class="muted">Il banco pesca fino a 17. Il risultato è gestito dal server.</p>
+      ${betControl()}
+      <div class="hand-title">LE TUE CARTE</div>
+      <div class="cards" id="playerCards">—</div>
+      <div id="playerTotal" class="muted"></div>
+      <div class="hand-title">CARTE DEL BANCO</div>
+      <div class="cards" id="dealerCards">—</div>
+      <div id="dealerTotal" class="muted"></div>
+      <div class="game-result" id="blackjackResult">Inizia una nuova partita</div>
+      <button class="btn" id="startBlackjack" onclick="startBlackjack()">NUOVA PARTITA</button>
+      <button class="btn secondary hidden" id="hitBtn" onclick="blackjackHit()">CARTA</button>
+      <button class="btn secondary hidden" id="standBtn" onclick="blackjackStand()">STAI</button>
+    </div>`);
+}
+
+function cardHtml(card){
+  if(card.hidden)return `<div class="card">?</div>`;
+  const red=["♥","♦"].includes(card.suit);
+  return `<div class="card ${red?"red":""}">${card.rank}${card.suit}</div>`;
+}
+
+function showBlackjackCards(data,showDealer=false){
+  $("playerCards").innerHTML=(data.player||[]).map(cardHtml).join("");
+  $("playerTotal").textContent="Totale: "+(data.playerTotal??"");
+  if(showDealer&&data.dealer){
+    $("dealerCards").innerHTML=data.dealer.map(cardHtml).join("");
+    $("dealerTotal").textContent="Totale banco: "+(data.dealerTotal??"");
+  }else if(data.dealer){
+    $("dealerCards").innerHTML=data.dealer.map(cardHtml).join("");
+    $("dealerTotal").textContent="";
+  }
+}
+
+function blackjackButtons(active){
+  $("hitBtn").classList.toggle("hidden",!active);
+  $("standBtn").classList.toggle("hidden",!active);
+  $("startBlackjack").classList.toggle("hidden",active);
+}
+
+async function startBlackjack(){
+  if(blackjackBusy)return;
+  blackjackBusy=true;
+  $("startBlackjack").disabled=true;
+  try{
+    const bet=readBet();
+    const data=await api("/api/games/blackjack/start",{method:"POST",body:JSON.stringify({bet})});
+    blackjackSession=data.sessionId;
+    showBlackjackCards(data,!!data.dealerTotal);
+    updateBalance(data.credits);
+    if(data.outcome!=="playing"){
+      $("blackjackResult").textContent="Risultato: "+data.outcome;
+      blackjackSession=null;
+      blackjackButtons(false);
+      await loadHistory();
+    }else{
+      $("blackjackResult").textContent="Scegli: carta oppure stai";
+      blackjackButtons(true);
+    }
+  }catch(err){setMessage("gameMessage",err.message,true)}
+  finally{
+    blackjackBusy=false;
+    if($("startBlackjack"))$("startBlackjack").disabled=false;
+  }
+}
+
+async function blackjackHit(){
+  if(!blackjackSession||blackjackBusy)return;
+  blackjackBusy=true;
+  $("hitBtn").disabled=true;
+  $("standBtn").disabled=true;
+  try{
+    const data=await api("/api/games/blackjack/hit",{method:"POST",body:JSON.stringify({sessionId:blackjackSession})});
+    showBlackjackCards(data,false);
+    if(data.outcome==="bust"){
+      $("blackjackResult").textContent="Sballato. Hai superato 21.";
+      blackjackSession=null;
+      blackjackButtons(false);
+      await refreshAccount();
+      await loadHistory();
+    }
+  }catch(err){setMessage("gameMessage",err.message,true)}
+  finally{
+    blackjackBusy=false;
+    if($("hitBtn"))$("hitBtn").disabled=false;
+    if($("standBtn"))$("standBtn").disabled=false;
+  }
+}
+
+async function blackjackStand(){
+  if(!blackjackSession||blackjackBusy)return;
+  blackjackBusy=true;
+  $("hitBtn").disabled=true;
+  $("standBtn").disabled=true;
+  try{
+    const data=await api("/api/games/blackjack/stand",{method:"POST",body:JSON.stringify({sessionId:blackjackSession})});
+    showBlackjackCards(data,true);
+    $("blackjackResult").textContent="Risultato: "+data.outcome+" · Vincita: "+formatCredits(data.payout);
+    updateBalance(data.credits);
+    blackjackSession=null;
+    blackjackButtons(false);
+    await loadHistory();
+  }catch(err){setMessage("gameMessage",err.message,true)}
+  finally{
+    blackjackBusy=false;
+  }
+}
+
+async function loadHistory(){
+  try{
+    const data=await api("/api/games/history");
+    const list=$("historyList");
+    if(!data.history.length){
+      list.innerHTML='<p class="muted">Non hai ancora giocato.</p>';
+      return;
+    }
+    list.innerHTML=data.history.map(item=>{
+      const positive=Number(item.net_result)>0;
+      const negative=Number(item.net_result)<0;
+      const resultClass=positive?"win":negative?"loss":"";
+      const date=new Date(item.created_at).toLocaleString("it-IT");
+      return `<div class="history-item">
+        <div><strong>${escapeHtml(item.game.toUpperCase())}</strong><br><span class="muted">${escapeHtml(date)}</span><br><span class="muted">Puntata: ${formatCredits(item.bet)}</span></div>
+        <div style="text-align:right"><strong class="${resultClass}">${positive?"+":""}${formatCredits(item.net_result)}</strong><br><span class="muted">Vincita: ${formatCredits(item.payout)}</span></div>
+      </div>`;
+    }).join("");
+  }catch(err){
+    $("historyList").innerHTML='<p class="error">Impossibile caricare lo storico.</p>';
+  }
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+$("language").addEventListener("change",e=>{
+  document.documentElement.lang=e.target.value;
 });
 
-(async () => {
-  try {
-    const response = await fetch("/api/health");
-    if (!response.ok) throw new Error();
-
-    $("apiStatus").textContent = "● Server operativo";
-    $("apiStatus").style.color = "#c5a65e";
-  } catch {
-    $("apiStatus").textContent = "● Server non disponibile";
+(async()=>{
+  try{
+    const response=await fetch("/api/health");
+    if(!response.ok)throw new Error();
+    $("apiStatus").textContent="● Server operativo";
+    $("apiStatus").style.color="#c5a65e";
+  }catch{
+    $("apiStatus").textContent="● Server non disponibile";
   }
 
-  if (token) {
-    try {
-      const data = await api("/api/me");
+  if(token){
+    try{
+      const data=await api("/api/me");
       showDashboard(data.user);
-    } catch {
+    }catch{
       localStorage.removeItem("elyzar_token");
-      token = null;
+      token=null;
     }
   }
 })();
