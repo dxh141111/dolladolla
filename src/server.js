@@ -51,8 +51,19 @@ app.post("/api/auth/register", async (req, res) => {
     const token = jwt.sign({ sub: user.id, username: user.username }, JWT_SECRET, { expiresIn: "2h" });
     res.status(201).json({ user, token, message: "Account demo creato." });
   } catch (err) {
-    if (err.code === "23505") return res.status(409).json({ error: "Nome utente già utilizzato." });
+    console.error("REGISTER_ERROR", {
+        code: err.code,
+        message: err.message,
+        detail: err.detail,
+        constraint: err.constraint
+    });
+
+    if (err.code === "23505") {
+        return res.status(409).json({ error: "Nome utente già utilizzato." });
+    }
+
     res.status(500).json({ error: "Errore durante la registrazione." });
+}
   }
 });
 
