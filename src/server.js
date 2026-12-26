@@ -47,8 +47,14 @@ app.post("/api/auth/register", async (req, res) => {
       "INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username, created_at",
       [username, hash]
     );
+
     const user = result.rows[0];
-    const token = jwt.sign({ sub: user.id, username: user.username }, JWT_SECRET, { expiresIn: "2h" });
+    const token = jwt.sign(
+      { sub: user.id, username: user.username },
+      JWT_SECRET,
+      { expiresIn: "2h" }
+    );
+
     res.status(201).json({ user, token, message: "Account demo creato." });
   } catch (err) {
     console.error("REGISTER_ERROR", {
@@ -63,15 +69,6 @@ app.post("/api/auth/register", async (req, res) => {
     }
 
     res.status(500).json({ error: "Errore durante la registrazione." });
-  }
-    });
-
-    if (err.code === "23505") {
-        return res.status(409).json({ error: "Nome utente già utilizzato." });
-    }
-
-    res.status(500).json({ error: "Errore durante la registrazione." });
-}
   }
 });
 
