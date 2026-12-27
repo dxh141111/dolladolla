@@ -41,8 +41,25 @@ width:135px;
 height:46px;
 }
 }
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:4px;color:var(--gold);font-size:22px}
-.brand img{width:54px;height:54px;object-fit:contain}
+.brand{
+display:flex;
+align-items:center;
+}
+
+.brand img{
+width:180px;
+height:58px;
+max-width:none;
+object-fit:contain;
+display:block;
+}
+
+@media(max-width:760px){
+.brand img{
+width:135px;
+height:46px;
+}
+}
 .header-right{display:flex;align-items:center;gap:15px}.language{background:#15110b;border:1px solid var(--line);color:var(--gold);padding:9px;border-radius:8px}.status{font-size:12px;color:#b9b09f}
 .wrap{max-width:1180px;margin:auto;padding:34px 22px 70px}
 .hero{display:grid;grid-template-columns:1.3fr .7fr;gap:26px;align-items:center;margin:18px 0 34px}
