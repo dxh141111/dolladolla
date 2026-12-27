@@ -89,14 +89,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .game-controls{grid-template-columns:1fr}
 .reel{width:75px;height:75px}
 }
-/* SFONDO ANIMATO LOGIN */
-.dice-background {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-}
+/* ========== ELYZAR 3D LOGIN BACKGROUND ========== */
 
 #authView {
     position: relative;
@@ -107,160 +100,166 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #authView .hero,
 #authView .auth {
     position: relative;
-    z-index: 2;
+    z-index: 5;
+}
+
+.dice-background {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
 }
 
 /* DADI 3D */
-.dice {
+
+.cube-die {
     position: absolute;
-    width: 58px;
-    height: 58px;
+    width: 60px;
+    height: 60px;
     transform-style: preserve-3d;
-    animation: diceSpin 12s linear infinite;
+    animation: cubeRotation 14s linear infinite;
 }
 
-.dice-face {
+.cube-face {
     position: absolute;
-    width: 58px;
-    height: 58px;
-    background: linear-gradient(145deg, #fff, #dedede);
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(145deg, #ffffff, #d8d8d8);
     border: 1px solid #aaa;
-    border-radius: 10px;
-    box-shadow: inset 0 0 8px #bbb;
+    border-radius: 11px;
+    box-shadow: inset 0 0 8px rgba(0,0,0,.15);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 8px;
     backface-visibility: hidden;
-    background-repeat: no-repeat;
-    background-size: 9px 9px;
-    background-image: radial-gradient(circle, #171717 0 3.8px, transparent 4.2px);
 }
 
-/* Faccia 1 */
-.dice-face:nth-child(1) {
-    transform: translateZ(29px);
-    background-position: 50% 50%;
+.cube-face.front  { transform: translateZ(30px); }
+.cube-face.back   { transform: rotateY(180deg) translateZ(30px); }
+.cube-face.right  { transform: rotateY(90deg) translateZ(30px); }
+.cube-face.left   { transform: rotateY(-90deg) translateZ(30px); }
+.cube-face.top    { transform: rotateX(90deg) translateZ(30px); }
+.cube-face.bottom { transform: rotateX(-90deg) translateZ(30px); }
+
+.pip {
+    width: 10px;
+    height: 10px;
+    background: #171717;
+    border-radius: 50%;
+    align-self: center;
+    justify-self: center;
 }
 
-/* Faccia 2 */
-.dice-face:nth-child(2) {
-    transform: rotateY(180deg) translateZ(29px);
-    background-position: 25% 25%, 75% 75%;
-    background-image:
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px);
-}
+.p1 { grid-area: 1 / 1; }
+.p2 { grid-area: 1 / 2; }
+.p3 { grid-area: 1 / 3; }
+.p4 { grid-area: 2 / 1; }
+.p5 { grid-area: 2 / 2; }
+.p6 { grid-area: 2 / 3; }
+.p7 { grid-area: 3 / 1; }
+.p8 { grid-area: 3 / 2; }
+.p9 { grid-area: 3 / 3; }
 
-/* Faccia 3 */
-.dice-face:nth-child(3) {
-    transform: rotateY(90deg) translateZ(29px);
-    background-position: 25% 25%, 50% 50%, 75% 75%;
-    background-image:
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px);
-}
-
-/* Faccia 4 */
-.dice-face:nth-child(4) {
-    transform: rotateY(-90deg) translateZ(29px);
-    background-position: 25% 25%, 75% 25%, 25% 75%, 75% 75%;
-    background-image:
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px);
-}
-
-/* Faccia 5 */
-.dice-face:nth-child(5) {
-    transform: rotateX(90deg) translateZ(29px);
-    background-position: 25% 25%, 75% 25%, 50% 50%, 25% 75%, 75% 75%;
-    background-image:
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px);
-}
-
-/* Faccia 6 */
-.dice-face:nth-child(6) {
-    transform: rotateX(-90deg) translateZ(29px);
-    background-position: 25% 20%, 25% 50%, 25% 80%, 75% 20%, 75% 50%, 75% 80%;
-    background-image:
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px),
-        radial-gradient(circle, #171717 0 3.8px, transparent 4.2px);
-}
-
-@keyframes diceSpin {
+@keyframes cubeRotation {
     from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
     to { transform: rotateX(360deg) rotateY(720deg) rotateZ(360deg); }
 }
 
 /* CARTE DA POKER */
-.poker-card {
+
+.playing-card {
     position: absolute;
-    width: 66px;
-    height: 94px;
+    width: 68px;
+    height: 100px;
+    background: linear-gradient(145deg, #fff, #ededed);
+    border: 1px solid #bbb;
     border-radius: 9px;
-    background: linear-gradient(145deg, #fff, #e8e8e8);
-    border: 1px solid #ccc;
-    box-shadow: 0 5px 18px rgba(0,0,0,.25);
+    box-shadow: 0 8px 22px rgba(0,0,0,.25);
+    animation: pokerFloat 6s ease-in-out infinite;
+    transform-style: preserve-3d;
     display: flex;
-    align-items: center;
     justify-content: center;
-    font-size: 37px;
-    font-weight: bold;
-    animation: cardFloat 7s ease-in-out infinite;
+    align-items: center;
+    font-family: Georgia, serif;
 }
 
-.poker-card.red {
-    color: #d71935;
-}
+.card-red { color: #d71935; }
+.card-black { color: #171717; }
 
-.poker-card.black {
-    color: #171717;
-}
-
-.poker-card.joker {
-    background: linear-gradient(145deg, #fff, #f2dfff);
-    color: #7626b5;
+.card-value {
+    position: absolute;
+    top: 5px;
+    left: 7px;
     font-size: 17px;
-    text-align: center;
-    flex-direction: column;
+    font-weight: bold;
+    line-height: 1;
 }
 
-@keyframes cardFloat {
+.card-value.bottom {
+    top: auto;
+    left: auto;
+    right: 7px;
+    bottom: 5px;
+    transform: rotate(180deg);
+}
+
+.card-suit {
+    font-size: 38px;
+}
+
+.joker-card {
+    background: linear-gradient(145deg, #fff, #e5d0ff);
+    color: #7626b5;
+    flex-direction: column;
+    font-family: Georgia, serif;
+}
+
+.joker-card .joker-symbol {
+    font-size: 38px;
+}
+
+.joker-card strong {
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+@keyframes pokerFloat {
     0%, 100% {
-        transform: translateY(0) rotate(-12deg);
+        transform: translateY(0) rotate(-12deg) rotateY(-10deg);
     }
     50% {
-        transform: translateY(-25px) rotate(12deg);
+        transform: translateY(-22px) rotate(12deg) rotateY(15deg);
     }
 }
 
-/* POSIZIONI */
-.dice:nth-of-type(1) { top: 12%; left: 8%; }
-.dice:nth-of-type(2) { top: 65%; left: 13%; animation-duration: 16s; }
-.dice:nth-of-type(3) { top: 18%; right: 10%; animation-duration: 14s; }
-.dice:nth-of-type(4) { bottom: 12%; right: 12%; animation-duration: 18s; }
-.dice:nth-of-type(5) { top: 45%; right: 28%; animation-duration: 20s; }
+/* POSIZIONAMENTO */
 
-.poker-card:nth-of-type(6) { top: 30%; left: 24%; }
-.poker-card:nth-of-type(7) { bottom: 18%; left: 35%; animation-delay: 1s; }
-.poker-card:nth-of-type(8) { top: 15%; right: 30%; animation-delay: 2s; }
-.poker-card:nth-of-type(9) { bottom: 25%; right: 8%; animation-delay: 3s; }
-.poker-card:nth-of-type(10) { top: 60%; left: 5%; animation-delay: 2s; }
+.cube-die:nth-child(1) { top: 12%; left: 8%; }
+.cube-die:nth-child(2) { top: 65%; left: 12%; animation-duration: 17s; }
+.cube-die:nth-child(3) { top: 15%; right: 9%; animation-duration: 19s; }
+.cube-die:nth-child(4) { bottom: 12%; right: 12%; animation-duration: 16s; }
+.cube-die:nth-child(5) { top: 48%; right: 5%; animation-duration: 21s; }
 
-@media (max-width: 600px) {
-    .dice {
+.playing-card:nth-of-type(6) { top: 30%; left: 24%; }
+.playing-card:nth-of-type(7) { bottom: 18%; left: 32%; animation-delay: 1s; }
+.playing-card:nth-of-type(8) { top: 12%; right: 29%; animation-delay: 2s; }
+.playing-card:nth-of-type(9) { bottom: 25%; right: 25%; animation-delay: 3s; }
+.playing-card:nth-of-type(10) { top: 60%; left: 5%; animation-delay: 1.5s; }
+.playing-card:nth-of-type(11) { top: 42%; right: 12%; animation-delay: 2.5s; }
+
+@media(max-width: 600px) {
+    .cube-die {
         transform: scale(.65);
     }
 
-    .poker-card {
-        transform: scale(.7);
+    .playing-card {
+        transform: scale(.65);
+    }
+
+    .cube-die:nth-child(5) {
+        display: none;
     }
 }
 }
@@ -302,62 +301,177 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 </header>
 <div class="dice-background">
+<div class="dice-background">
 
-    <!-- DADI 3D -->
-    <div class="dice">
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
+    <!-- DADO 1 -->
+    <div class="cube-die">
+        <div class="cube-face front">
+            <i class="pip p5"></i>
+        </div>
+        <div class="cube-face back">
+            <i class="pip p1"></i><i class="pip p4"></i>
+            <i class="pip p7"></i><i class="pip p3"></i>
+            <i class="pip p6"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face right">
+            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face left">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p7"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face top">
+            <i class="pip p1"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face bottom">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p5"></i><i class="pip p7"></i>
+            <i class="pip p9"></i>
+        </div>
     </div>
 
-    <div class="dice">
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
+    <!-- DADO 2 -->
+    <div class="cube-die">
+        <div class="cube-face front">
+            <i class="pip p1"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face back">
+            <i class="pip p1"></i><i class="pip p4"></i>
+            <i class="pip p7"></i><i class="pip p3"></i>
+            <i class="pip p6"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face right">
+            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face left">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p7"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face top">
+            <i class="pip p1"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face bottom">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p5"></i><i class="pip p7"></i>
+            <i class="pip p9"></i>
+        </div>
     </div>
 
-    <div class="dice">
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
+    <!-- DADO 3 -->
+    <div class="cube-die">
+        <div class="cube-face front">
+            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face back">
+            <i class="pip p1"></i><i class="pip p4"></i>
+            <i class="pip p7"></i><i class="pip p3"></i>
+            <i class="pip p6"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face right">
+            <i class="pip p5"></i>
+        </div>
+        <div class="cube-face left">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p7"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face top">
+            <i class="pip p1"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face bottom">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p5"></i><i class="pip p7"></i>
+            <i class="pip p9"></i>
+        </div>
     </div>
 
-    <div class="dice">
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
+    <!-- DADO 4 -->
+    <div class="cube-die">
+        <div class="cube-face front">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p7"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face back">
+            <i class="pip p1"></i><i class="pip p4"></i>
+            <i class="pip p7"></i><i class="pip p3"></i>
+            <i class="pip p6"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face right">
+            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face left">
+            <i class="pip p5"></i>
+        </div>
+        <div class="cube-face top">
+            <i class="pip p1"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face bottom">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p5"></i><i class="pip p7"></i>
+            <i class="pip p9"></i>
+        </div>
     </div>
 
-    <div class="dice">
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
-        <div class="dice-face"></div>
+    <!-- DADO 5 -->
+    <div class="cube-die">
+        <div class="cube-face front">
+            <i class="pip p1"></i><i class="pip p4"></i>
+            <i class="pip p7"></i><i class="pip p3"></i>
+            <i class="pip p6"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face back">
+            <i class="pip p5"></i>
+        </div>
+        <div class="cube-face right">
+            <i class="pip p1"></i>
+        </div>
+        <div class="cube-face left">
+            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face top">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p7"></i><i class="pip p9"></i>
+        </div>
+        <div class="cube-face bottom">
+            <i class="pip p1"></i><i class="pip p3"></i>
+            <i class="pip p5"></i><i class="pip p7"></i>
+            <i class="pip p9"></i>
+        </div>
     </div>
 
     <!-- CARTE DA POKER -->
-    <div class="poker-card red">♥</div>
-    <div class="poker-card black">♠</div>
-    <div class="poker-card red">♦</div>
-    <div class="poker-card black">♣</div>
+
+    <div class="playing-card card-red">
+        <span class="card-value">A<br>♥</span>
+        <span class="card-suit">♥</span>
+        <span class="card-value bottom">A<br>♥</span>
+    </div>
+
+    <div class="playing-card card-black">
+        <span class="card-value">K<br>♠</span>
+        <span class="card-suit">♠</span>
+        <span class="card-value bottom">K<br>♠</span>
+    </div>
+
+    <div class="playing-card card-red">
+        <span class="card-value">Q<br>♦</span>
+        <span class="card-suit">♦</span>
+        <span class="card-value bottom">Q<br>♦</span>
+    </div>
+
+    <div class="playing-card card-black">
+        <span class="card-value">J<br>♣</span>
+        <span class="card-suit">♣</span>
+        <span class="card-value bottom">J<br>♣</span>
+    </div>
 
     <!-- JOLLY -->
-    <div class="poker-card joker">
-        <span>★</span>
+    <div class="playing-card joker-card">
+        <span class="joker-symbol">★</span>
+        <strong>JOKER</strong>
+    </div>
+
+    <div class="playing-card joker-card">
+        <span class="joker-symbol">♛</span>
         <strong>JOKER</strong>
     </div>
 
