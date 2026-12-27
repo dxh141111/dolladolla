@@ -10,6 +10,14 @@
       "use": "@vercel/static"
     },
     {
+      "src": "i18n.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "translations-data.js",
+      "use": "@vercel/static"
+    },
+    {
       "src": "public/**",
       "use": "@vercel/static"
     }
@@ -22,6 +30,14 @@
     {
       "src": "/",
       "dest": "/index.html"
+    },
+    {
+      "src": "/i18n.js",
+      "dest": "/i18n.js"
+    },
+    {
+      "src": "/translations-data.js",
+      "dest": "/translations-data.js"
     },
     {
       "src": "/(.*)",
