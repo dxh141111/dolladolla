@@ -943,3 +943,97 @@ tagline:"Ditt spelutrymme",demoBadge:"DEMOLÄGE",personalArea:"Personligt områd
 }
 
 });
+Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+  it: {
+    heroEyebrow: "L'esperienza di gioco regale",
+    heroWelcome: "Benvenuto su"
+  },
+  en: {
+    heroEyebrow: "The royal gaming experience",
+    heroWelcome: "Welcome to"
+  },
+  sq: {
+    heroEyebrow: "Përvoja mbretërore e lojërave",
+    heroWelcome: "Mirë se vini në"
+  },
+  de: {
+    heroEyebrow: "Das königliche Spielerlebnis",
+    heroWelcome: "Willkommen bei"
+  },
+  fr: {
+    heroEyebrow: "L'expérience royale du jeu",
+    heroWelcome: "Bienvenue sur"
+  },
+  es: {
+    heroEyebrow: "La experiencia real de juego",
+    heroWelcome: "Bienvenido a"
+  },
+  pt: {
+    heroEyebrow: "A experiência real de jogos",
+    heroWelcome: "Bem-vindo à"
+  },
+  nl: {
+    heroEyebrow: "De koninklijke game-ervaring",
+    heroWelcome: "Welkom bij"
+  },
+  pl: {
+    heroEyebrow: "Królewskie doświadczenie gier",
+    heroWelcome: "Witamy w"
+  },
+  ro: {
+    heroEyebrow: "Experiența regală de joc",
+    heroWelcome: "Bun venit la"
+  },
+  el: {
+    heroEyebrow: "Η βασιλική εμπειρία παιχνιδιού",
+    heroWelcome: "Καλώς ήρθατε στο"
+  },
+  tr: {
+    heroEyebrow: "Kraliyet oyun deneyimi",
+    heroWelcome: "ELYZAR'a hoş geldiniz"
+  },
+  ru: {
+    heroEyebrow: "Королевский игровой опыт",
+    heroWelcome: "Добро пожаловать в"
+  },
+  uk: {
+    heroEyebrow: "Королівський ігровий досвід",
+    heroWelcome: "Ласкаво просимо до"
+  },
+  ar: {
+    heroEyebrow: "تجربة الألعاب الملكية",
+    heroWelcome: "مرحبًا بك في"
+  },
+  he: {
+    heroEyebrow: "חוויית המשחק המלכותית",
+    heroWelcome: "ברוכים הבאים ל"
+  },
+  zh: {
+    heroEyebrow: "皇家游戏体验",
+    heroWelcome: "欢迎来到"
+  },
+  ja: {
+    heroEyebrow: "ロイヤルゲーム体験",
+    heroWelcome: "ようこそ"
+  },
+  ko: {
+    heroEyebrow: "로열 게임 경험",
+    heroWelcome: "환영합니다"
+  },
+  hi: {
+    heroEyebrow: "शाही गेमिंग अनुभव",
+    heroWelcome: "स्वागत है"
+  },
+  bn: {
+    heroEyebrow: "রাজকীয় গেমিং অভিজ্ঞতা",
+    heroWelcome: "স্বাগতম"
+  },
+  id: {
+    heroEyebrow: "Pengalaman bermain kerajaan",
+    heroWelcome: "Selamat datang di"
+  },
+  sv: {
+    heroEyebrow: "Den kungliga spelupplevelsen",
+    heroWelcome: "Välkommen till"
+  }
+});
