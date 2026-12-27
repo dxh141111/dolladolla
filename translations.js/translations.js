@@ -511,3 +511,66 @@ window.ELYZAR_TRANSLATIONS = {
     win: "Du vann!", lose: "Du förlorade!", draw: "Oavgjort"
   }
 };
+
+const ELYZAR_EXTRA_TRANSLATIONS = {
+  it: {
+    tagline: "Il tuo spazio di gioco",
+    demoBadge: "MODALITÀ DEMO",
+    personalArea: "Area personale",
+    identifier: "Username o email",
+    identifierPlaceholder: "Inserisci username o email",
+    passwordMin: "La password deve contenere almeno 12 caratteri",
+    submitLogin: "Accedi al tuo account",
+    submitRegister: "Crea account",
+    noAccount: "Non hai un account?",
+    hasAccount: "Hai già un account?",
+    welcomeBack: "Bentornato",
+    demoWallet: "Portafoglio demo",
+    availableGames: "Giochi disponibili",
+    refresh: "Aggiorna",
+    noGamesYet: "Non hai ancora giocato",
+    betCredits: "Crediti da puntare",
+    invalidBet: "Puntata non valida",
+    readyToPlay: "Pronto per giocare?",
+    newGame: "Nuova partita",
+    drawCard: "Pesca carta",
+    stay: "Resta",
+    total: "Totale",
+    payout: "Vincita",
+    result: "Risultato",
+    serverOnline: "Server online",
+    serverUnavailable: "Server non disponibile"
+  },
+  en: {
+    tagline: "Your gaming space",
+    demoBadge: "DEMO MODE",
+    personalArea: "Personal area",
+    identifier: "Username or email",
+    identifierPlaceholder: "Enter username or email",
+    passwordMin: "Password must contain at least 12 characters",
+    submitLogin: "Log in to your account",
+    submitRegister: "Create account",
+    noAccount: "Don't have an account?",
+    hasAccount: "Already have an account?",
+    welcomeBack: "Welcome back",
+    demoWallet: "Demo wallet",
+    availableGames: "Available games",
+    refresh: "Refresh",
+    noGamesYet: "You haven't played yet",
+    betCredits: "Credits to bet",
+    invalidBet: "Invalid bet",
+    readyToPlay: "Ready to play?",
+    newGame: "New game",
+    drawCard: "Draw card",
+    stay: "Stand",
+    total: "Total",
+    payout: "Payout",
+    result: "Result",
+    serverOnline: "Server online",
+    serverUnavailable: "Server unavailable"
+  }
+};
+
+Object.entries(ELYZAR_EXTRA_TRANSLATIONS).forEach(([language, values]) => {
+  Object.assign(window.ELYZAR_TRANSLATIONS[language], values);
+});
