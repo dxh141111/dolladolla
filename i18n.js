@@ -1,117 +1,189 @@
 (function () {
-    "use strict";
+"use strict";
 
-    const LANGUAGES = [
-        "it", "en", "sq", "de", "fr", "es", "pt",
-        "nl", "pl", "ro", "el", "tr", "ru", "uk",
-        "ar", "he", "zh", "ja", "ko", "hi", "bn",
-        "id", "sv"
-    ];
+const LANGUAGES = [
+{code:"it",name:"Italiano",locale:"it-IT"},
+{code:"en",name:"English",locale:"en-US"},
+{code:"sq",name:"Shqip",locale:"sq-AL"},
+{code:"de",name:"Deutsch",locale:"de-DE"},
+{code:"fr",name:"Français",locale:"fr-FR"},
+{code:"es",name:"Español",locale:"es-ES"},
+{code:"pt",name:"Português",locale:"pt-PT"},
+{code:"nl",name:"Nederlands",locale:"nl-NL"},
+{code:"pl",name:"Polski",locale:"pl-PL"},
+{code:"ro",name:"Română",locale:"ro-RO"},
+{code:"el",name:"Ελληνικά",locale:"el-GR"},
+{code:"tr",name:"Türkçe",locale:"tr-TR"},
+{code:"ru",name:"Русский",locale:"ru-RU"},
+{code:"uk",name:"Українська",locale:"uk-UA"},
+{code:"ar",name:"العربية",locale:"ar-SA"},
+{code:"he",name:"עברית",locale:"he-IL"},
+{code:"zh",name:"中文",locale:"zh-CN"},
+{code:"ja",name:"日本語",locale:"ja-JP"},
+{code:"ko",name:"한국어",locale:"ko-KR"},
+{code:"hi",name:"हिन्दी",locale:"hi-IN"},
+{code:"bn",name:"বাংলা",locale:"bn-BD"},
+{code:"id",name:"Bahasa Indonesia",locale:"id-ID"},
+{code:"sv",name:"Svenska",locale:"sv-SE"}
+];
 
-    const DEFAULT_LANGUAGE = "it";
-    const STORAGE_KEY = "elyzar_language";
+const DEFAULT_LANGUAGE = "it";
+const STORAGE_KEY = "elyzar_language";
 
-    let currentLanguage = DEFAULT_LANGUAGE;
+const RTL_LANGUAGES = ["ar","he"];
 
-    function getTranslations() {
-        return window.ELYZAR_TRANSLATIONS || {};
-    }
+function getDictionaries() {
+return {
+...(window.ELYZAR_TRANSLATIONS || {}),
+...(window.ELYZAR_EXTRA_TRANSLATIONS || {})
+};
+}
 
-    function translate(key, variables = {}) {
-        const translations = getTranslations();
+function getLanguage() {
+try {
+const saved = localStorage.getItem(STORAGE_KEY);
+return LANGUAGES.some(l => l.code === saved) ? saved : DEFAULT_LANGUAGE;
+} catch(e) {
+return DEFAULT_LANGUAGE;
+}
+}
 
-        let value =
-            translations[currentLanguage]?.[key] ??
-            translations[DEFAULT_LANGUAGE]?.[key] ??
-            key;
+let currentLanguage = getLanguage();
 
-        if (typeof value !== "string") return key;
+function translate(key, variables = {}) {
+const dictionaries = getDictionaries();
 
-        return value.replace(/\{\{(.*?)\}\}/g, (match, variable) => {
-            return variables[variable.trim()] ?? match;
-        });
-    }
+const dictionary =
+dictionaries[currentLanguage] ||
+dictionaries[DEFAULT_LANGUAGE] ||
+{};
 
-    function applyTranslations() {
-        document.querySelectorAll("[data-i18n]").forEach(element => {
-            const key = element.getAttribute("data-i18n");
-            element.textContent = translate(key);
-        });
+const fallback =
+dictionaries[DEFAULT_LANGUAGE] || {};
 
-        document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-            const key = element.getAttribute("data-i18n-placeholder");
-            element.placeholder = translate(key);
-        });
+let value =
+dictionary[key] ??
+fallback[key] ??
+key;
 
-        document.querySelectorAll("[data-i18n-title]").forEach(element => {
-            const key = element.getAttribute("data-i18n-title");
-            element.title = translate(key);
-        });
+if (typeof value !== "string") {
+value = String(value);
+}
 
-        document.documentElement.lang = currentLanguage;
-        document.documentElement.dir =
-            ["ar", "he"].includes(currentLanguage) ? "rtl" : "ltr";
+Object.keys(variables).forEach(variable => {
+value = value.replaceAll(
+"{{" + variable + "}}",
+String(variables[variable])
+);
+});
 
-        document.querySelectorAll("[data-language-selector], #languageSelect")
-            .forEach(selector => {
-                selector.value = currentLanguage;
-            });
+return value;
+}
 
-        window.dispatchEvent(new CustomEvent("elyzar:languageChanged", {
-            detail: { language: currentLanguage }
-        }));
-    }
+function applyTranslations(root = document) {
 
-    function setLanguage(language) {
-        if (!LANGUAGES.includes(language)) return false;
+root.querySelectorAll("[data-i18n]").forEach(element => {
+const key = element.getAttribute("data-i18n");
+if(key) element.textContent = translate(key);
+});
 
-        currentLanguage = language;
+root.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+const key = element.getAttribute("data-i18n-placeholder");
+if(key) element.setAttribute("placeholder",translate(key));
+});
 
-        try {
-            localStorage.setItem(STORAGE_KEY, language);
-        } catch (error) {
-            console.warn("ELYZAR: impossibile salvare la lingua.");
-        }
+root.querySelectorAll("[data-i18n-title]").forEach(element => {
+const key = element.getAttribute("data-i18n-title");
+if(key) element.setAttribute("title",translate(key));
+});
 
-        applyTranslations();
-        return true;
-    }
+root.querySelectorAll("[data-i18n-aria-label]").forEach(element => {
+const key = element.getAttribute("data-i18n-aria-label");
+if(key) element.setAttribute("aria-label",translate(key));
+});
 
-    function init() {
-        let savedLanguage = DEFAULT_LANGUAGE;
+root.querySelectorAll("[data-i18n-value]").forEach(element => {
+const key = element.getAttribute("data-i18n-value");
+if(key) element.value = translate(key);
+});
 
-        try {
-            savedLanguage = localStorage.getItem(STORAGE_KEY) || DEFAULT_LANGUAGE;
-        } catch (error) {}
+if(root === document || root === document.documentElement) {
+document.documentElement.lang = currentLanguage;
+document.documentElement.dir =
+RTL_LANGUAGES.includes(currentLanguage) ? "rtl" : "ltr";
+}
 
-        if (!LANGUAGES.includes(savedLanguage)) {
-            savedLanguage = DEFAULT_LANGUAGE;
-        }
+updateLanguageSelectors();
+}
 
-        currentLanguage = savedLanguage;
-        applyTranslations();
+function updateLanguageSelectors() {
+document.querySelectorAll("[data-language-selector]").forEach(selector => {
+selector.value = currentLanguage;
+});
+}
 
-        document.addEventListener("change", event => {
-            if (
-                event.target.matches("[data-language-selector]") ||
-                event.target.matches("#languageSelect")
-            ) {
-                setLanguage(event.target.value);
-            }
-        });
-    }
+function setLanguage(code) {
+if(!LANGUAGES.some(language => language.code === code)) {
+return false;
+}
 
-    window.ELYZAR_I18N = {
-        languages: LANGUAGES,
-        translate,
-        setLanguage,
-        getLanguage: () => currentLanguage,
-        applyTranslations
-    };
+currentLanguage = code;
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-    } else {
-        init();
-    }
+try {
+localStorage.setItem(STORAGE_KEY,code);
+} catch(e) {}
+
+applyTranslations();
+
+document.dispatchEvent(
+new CustomEvent("elyzar:languageChanged",{
+detail:{language:code}
+})
+);
+
+return true;
+}
+
+function init() {
+
+applyTranslations();
+
+document.querySelectorAll("[data-language-selector]").forEach(selector => {
+selector.addEventListener("change",function() {
+setLanguage(this.value);
+});
+});
+
+document.querySelectorAll("[data-language-selector]").forEach(selector => {
+selector.innerHTML = LANGUAGES.map(language =>
+`<option value="${language.code}">${language.name}</option>`
+).join("");
+
+selector.value = currentLanguage;
+});
+
+applyTranslations();
+
+}
+
+window.ELYZAR_I18N = {
+languages:LANGUAGES,
+translate,
+setLanguage,
+getLanguage:()=>currentLanguage,
+getLocale:()=>{
+const language = LANGUAGES.find(l=>l.code===currentLanguage);
+return language ? language.locale : "it-IT";
+},
+applyTranslations
+};
+
+window.t = translate;
+
+if(document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded",init);
+} else {
+init();
+}
+
 })();
