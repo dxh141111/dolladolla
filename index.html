@@ -89,6 +89,78 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .game-controls{grid-template-columns:1fr}
 .reel{width:75px;height:75px}
 }
+/* ELYZAR — DADI 3D SOLO NEL LOGIN */
+#authView{
+  position:relative;
+  isolation:isolate;
+}
+
+#authView > .hero,
+#authView > .auth{
+  position:relative;
+  z-index:2;
+}
+
+.dice-background{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:0;
+}
+
+.dice{
+  position:absolute;
+  width:62px;
+  height:62px;
+  transform-style:preserve-3d;
+  animation:diceRotate 12s linear infinite;
+  opacity:.28;
+}
+
+.dice:nth-child(1){top:15%;left:5%;animation-duration:14s}
+.dice:nth-child(2){top:12%;right:6%;animation-duration:18s;animation-direction:reverse}
+.dice:nth-child(3){bottom:12%;left:12%;animation-duration:16s}
+.dice:nth-child(4){bottom:15%;right:10%;animation-duration:20s;animation-direction:reverse}
+
+.dice-face{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #d5a844;
+  border-radius:11px;
+  background:linear-gradient(145deg,#292017,#090909);
+  color:#e9bd55;
+  font-size:19px;
+  font-weight:bold;
+  box-shadow:inset 0 0 15px #d5a84433,0 0 18px #d5a84422;
+  backface-visibility:visible;
+}
+
+.dice-face:nth-child(1){transform:translateZ(31px)}
+.dice-face:nth-child(2){transform:rotateY(180deg) translateZ(31px)}
+.dice-face:nth-child(3){transform:rotateY(90deg) translateZ(31px)}
+.dice-face:nth-child(4){transform:rotateY(-90deg) translateZ(31px)}
+.dice-face:nth-child(5){transform:rotateX(90deg) translateZ(31px)}
+.dice-face:nth-child(6){transform:rotateX(-90deg) translateZ(31px)}
+
+@keyframes diceRotate{
+  from{transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}
+  to{transform:rotateX(360deg) rotateY(720deg) rotateZ(360deg)}
+}
+
+@media(max-width:760px){
+  .dice{width:42px;height:42px;opacity:.18}
+  .dice-face{font-size:13px;border-radius:7px}
+  .dice-face:nth-child(1){transform:translateZ(21px)}
+  .dice-face:nth-child(2){transform:rotateY(180deg) translateZ(21px)}
+  .dice-face:nth-child(3){transform:rotateY(90deg) translateZ(21px)}
+  .dice-face:nth-child(4){transform:rotateY(-90deg) translateZ(21px)}
+  .dice-face:nth-child(5){transform:rotateX(90deg) translateZ(21px)}
+  .dice-face:nth-child(6){transform:rotateX(-90deg) translateZ(21px)}
+}
 </style>
 </head>
 <body>
@@ -128,6 +200,43 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </header>
 
 <main class="wrap">
+<div class="dice-background" aria-hidden="true">
+  <div class="dice">
+    <div class="dice-face">⚀</div>
+    <div class="dice-face">⚁</div>
+    <div class="dice-face">⚂</div>
+    <div class="dice-face">⚃</div>
+    <div class="dice-face">⚄</div>
+    <div class="dice-face">⚅</div>
+  </div>
+
+  <div class="dice">
+    <div class="dice-face">⚀</div>
+    <div class="dice-face">⚁</div>
+    <div class="dice-face">⚂</div>
+    <div class="dice-face">⚃</div>
+    <div class="dice-face">⚄</div>
+    <div class="dice-face">⚅</div>
+  </div>
+
+  <div class="dice">
+    <div class="dice-face">⚀</div>
+    <div class="dice-face">⚁</div>
+    <div class="dice-face">⚂</div>
+    <div class="dice-face">⚃</div>
+    <div class="dice-face">⚄</div>
+    <div class="dice-face">⚅</div>
+  </div>
+
+  <div class="dice">
+    <div class="dice-face">⚀</div>
+    <div class="dice-face">⚁</div>
+    <div class="dice-face">⚂</div>
+    <div class="dice-face">⚃</div>
+    <div class="dice-face">⚄</div>
+    <div class="dice-face">⚅</div>
+  </div>
+</div>
 <section id="authView">
   <div class="hero">
     <div>
