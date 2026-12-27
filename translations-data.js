@@ -1013,6 +1013,31 @@ Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
     heroWelcome: "欢迎来到"
   },
   ja: {
+Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+  it: { heroDescription: "Benvenuto alla nuova piattaforma di giochi online!" },
+  en: { heroDescription: "Welcome to the new online gaming platform!" },
+  sq: { heroDescription: "Mirë se vini në platformën e re të lojërave online!" },
+  de: { heroDescription: "Willkommen auf der neuen Online-Gaming-Plattform!" },
+  fr: { heroDescription: "Bienvenue sur la nouvelle plateforme de jeux en ligne !" },
+  es: { heroDescription: "¡Bienvenido a la nueva plataforma de juegos en línea!" },
+  pt: { heroDescription: "Bem-vindo à nova plataforma de jogos online!" },
+  nl: { heroDescription: "Welkom op het nieuwe online gamingplatform!" },
+  pl: { heroDescription: "Witamy na nowej platformie gier online!" },
+  ro: { heroDescription: "Bine ai venit pe noua platformă de jocuri online!" },
+  el: { heroDescription: "Καλώς ήρθατε στη νέα διαδικτυακή πλατφόρμα παιχνιδιών!" },
+  tr: { heroDescription: "Yeni çevrimiçi oyun platformuna hoş geldiniz!" },
+  ru: { heroDescription: "Добро пожаловать на новую игровую онлайн-платформу!" },
+  uk: { heroDescription: "Ласкаво просимо на нову онлайн-платформу ігор!" },
+  ar: { heroDescription: "مرحبًا بك في منصة الألعاب الجديدة عبر الإنترنت!" },
+  he: { heroDescription: "ברוכים הבאים לפלטפורמת המשחקים המקוונת החדשה!" },
+  zh: { heroDescription: "欢迎来到全新的在线游戏平台！" },
+  ja: { heroDescription: "新しいオンラインゲームプラットフォームへようこそ！" },
+  ko: { heroDescription: "새로운 온라인 게임 플랫폼에 오신 것을 환영합니다!" },
+  hi: { heroDescription: "नए ऑनलाइन गेमिंग प्लेटफ़ॉर्म में आपका स्वागत है!" },
+  bn: { heroDescription: "নতুন অনলাইন গেমিং প্ল্যাটফর্মে স্বাগতম!" },
+  id: { heroDescription: "Selamat datang di platform game online terbaru!" },
+  sv: { heroDescription: "Välkommen till den nya spelplattformen online!" }
+});
     heroEyebrow: "ロイヤルゲーム体験",
     heroWelcome: "ようこそ"
   },
