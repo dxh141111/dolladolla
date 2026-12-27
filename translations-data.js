@@ -1063,6 +1063,127 @@ Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
   }
 });
 Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+  it: {
+    heroEyebrow: "L'esperienza di gioco regale",
+    heroWelcome: "Benvenuto su"
+  },
+  en: {
+    heroEyebrow: "The royal gaming experience",
+    heroWelcome: "Welcome to"
+  },
+  sq: {
+    heroEyebrow: "Përvoja mbretërore e lojërave",
+    heroWelcome: "Mirë se vini në"
+  },
+  de: {
+    heroEyebrow: "Das königliche Spielerlebnis",
+    heroWelcome: "Willkommen bei"
+  },
+  fr: {
+    heroEyebrow: "L'expérience royale du jeu",
+    heroWelcome: "Bienvenue sur"
+  },
+  es: {
+    heroEyebrow: "La experiencia real de juego",
+    heroWelcome: "Bienvenido a"
+  },
+  pt: {
+    heroEyebrow: "A experiência real de jogos",
+    heroWelcome: "Bem-vindo à"
+  },
+  nl: {
+    heroEyebrow: "De koninklijke game-ervaring",
+    heroWelcome: "Welkom bij"
+  },
+  pl: {
+    heroEyebrow: "Królewskie doświadczenie gier",
+    heroWelcome: "Witamy w"
+  },
+  ro: {
+    heroEyebrow: "Experiența regală de joc",
+    heroWelcome: "Bun venit la"
+  },
+  el: {
+    heroEyebrow: "Η βασιλική εμπειρία παιχνιδιού",
+    heroWelcome: "Καλώς ήρθατε στο"
+  },
+  tr: {
+    heroEyebrow: "Kraliyet oyun deneyimi",
+    heroWelcome: "ELYZAR'a hoş geldiniz"
+  },
+  ru: {
+    heroEyebrow: "Королевский игровой опыт",
+    heroWelcome: "Добро пожаловать в"
+  },
+  uk: {
+    heroEyebrow: "Королівський ігровий досвід",
+    heroWelcome: "Ласкаво просимо до"
+  },
+  ar: {
+    heroEyebrow: "تجربة الألعاب الملكية",
+    heroWelcome: "مرحبًا بك في"
+  },
+  he: {
+    heroEyebrow: "חוויית המשחק המלכותית",
+    heroWelcome: "ברוכים הבאים ל"
+  },
+  zh: {
+    heroEyebrow: "皇家游戏体验",
+    heroWelcome: "欢迎来到"
+  },
+  ja: {
+    heroEyebrow: "ロイヤルゲーム体験",
+    heroWelcome: "ようこそ"
+  },
+  ko: {
+    heroEyebrow: "로열 게임 경험",
+    heroWelcome: "환영합니다"
+  },
+  hi: {
+    heroEyebrow: "शाही गेमिंग अनुभव",
+    heroWelcome: "स्वागत है"
+  },
+  bn: {
+    heroEyebrow: "রাজকীয় গেমিং অভিজ্ঞতা",
+    heroWelcome: "স্বাগতম"
+  },
+  id: {
+    heroEyebrow: "Pengalaman bermain kerajaan",
+    heroWelcome: "Selamat datang di"
+  },
+  sv: {
+    heroEyebrow: "Den kungliga spelupplevelsen",
+    heroWelcome: "Välkommen till"
+  }
+});
+
+Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+  it: { heroDescription: "Benvenuto alla nuova piattaforma di giochi online!" },
+  en: { heroDescription: "Welcome to the new online gaming platform!" },
+  sq: { heroDescription: "Mirë se vini në platformën e re të lojërave online!" },
+  de: { heroDescription: "Willkommen auf der neuen Online-Gaming-Plattform!" },
+  fr: { heroDescription: "Bienvenue sur la nouvelle plateforme de jeux en ligne !" },
+  es: { heroDescription: "¡Bienvenido a la nueva plataforma de juegos en línea!" },
+  pt: { heroDescription: "Bem-vindo à nova plataforma de jogos online!" },
+  nl: { heroDescription: "Welkom op het nieuwe online gamingplatform!" },
+  pl: { heroDescription: "Witamy na nowej platformie gier online!" },
+  ro: { heroDescription: "Bine ai venit pe noua platformă de jocuri online!" },
+  el: { heroDescription: "Καλώς ήρθατε στη νέα διαδικτυακή πλατφόρμα παιχνιδιών!" },
+  tr: { heroDescription: "Yeni çevrimiçi oyun platformuna hoş geldiniz!" },
+  ru: { heroDescription: "Добро пожаловать на новую игровую онлайн-платформу!" },
+  uk: { heroDescription: "Ласкаво просимо на нову онлайн-платформу ігор!" },
+  ar: { heroDescription: "مرحبًا بك في منصة الألعاب الجديدة عبر الإنترنت!" },
+  he: { heroDescription: "ברוכים הבאים לפלטפורמת המשחקים המקוונת החדשה!" },
+  zh: { heroDescription: "欢迎来到全新的在线游戏平台！" },
+  ja: { heroDescription: "新しいオンラインゲームプラットフォームへようこそ！" },
+  ko: { heroDescription: "새로운 온라인 게임 플랫폼에 오신 것을 환영합니다!" },
+  hi: { heroDescription: "नए ऑनलाइन गेमिंग प्लेटफ़ॉर्म में आपका स्वागत है!" },
+  bn: { heroDescription: "নতুন অনলাইন গেমিং প্ল্যাটফর্মে স্বাগতম!" },
+  id: { heroDescription: "Selamat datang di platform game online terbaru!" },
+  sv: { heroDescription: "Välkommen till den nya spelplattformen online!" }
+});
+
+Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
   it: { authSubtitle: "Inserisci le tue credenziali per continuare." },
   en: { authSubtitle: "Enter your credentials to continue." },
   sq: { authSubtitle: "Vendosni kredencialet tuaja për të vazhduar." },
