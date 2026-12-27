@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>ELYZAR — Royal Gaming</title>
+
 <style>
 :root{--bg:#080808;--panel:#111;--gold:#e9bd55;--text:#f5f1e8;--muted:#aaa397;--line:#302719}
 *{box-sizing:border-box}
@@ -74,6 +75,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .history-list{display:grid;gap:8px}
 .history-item{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#0b0b0b;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .win{color:#78d69a}.loss{color:#ff8585}
+
 @media(max-width:760px){
 .hero{grid-template-columns:1fr;text-align:center}
 .hero p{margin-inline:auto}
@@ -89,394 +91,387 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .game-controls{grid-template-columns:1fr}
 .reel{width:75px;height:75px}
 }
+
 /* ========== ELYZAR 3D LOGIN BACKGROUND ========== */
 
-#authView {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+#authView{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
 }
 
 #authView .hero,
-#authView .auth {
-    position: relative;
-    z-index: 5;
+#authView .auth{
+    position:relative;
+    z-index:5;
 }
 
-.dice-background {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    pointer-events: none;
+.dice-background{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    overflow:hidden;
+    pointer-events:none;
 }
 
 /* DADI 3D */
 
-.cube-die {
-    position: absolute;
-    width: 60px;
-    height: 60px;
-    transform-style: preserve-3d;
-    animation: cubeRotation 14s linear infinite;
+.cube-die{
+    position:absolute;
+    width:60px;
+    height:60px;
+    transform-style:preserve-3d;
+    animation:cubeRotation 14s linear infinite;
 }
 
-.cube-face {
-    position: absolute;
-    width: 60px;
-    height: 60px;
-    background: linear-gradient(145deg, #ffffff, #d8d8d8);
-    border: 1px solid #aaa;
-    border-radius: 11px;
-    box-shadow: inset 0 0 8px rgba(0,0,0,.15);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    padding: 8px;
-    backface-visibility: hidden;
+.cube-face{
+    position:absolute;
+    width:60px;
+    height:60px;
+    background:linear-gradient(145deg,#fff,#d8d8d8);
+    border:1px solid #aaa;
+    border-radius:11px;
+    box-shadow:inset 0 0 8px rgba(0,0,0,.15);
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    padding:8px;
+    backface-visibility:hidden;
 }
 
-.cube-face.front  { transform: translateZ(30px); }
-.cube-face.back   { transform: rotateY(180deg) translateZ(30px); }
-.cube-face.right  { transform: rotateY(90deg) translateZ(30px); }
-.cube-face.left   { transform: rotateY(-90deg) translateZ(30px); }
-.cube-face.top    { transform: rotateX(90deg) translateZ(30px); }
-.cube-face.bottom { transform: rotateX(-90deg) translateZ(30px); }
+.cube-face.front{transform:translateZ(30px)}
+.cube-face.back{transform:rotateY(180deg) translateZ(30px)}
+.cube-face.right{transform:rotateY(90deg) translateZ(30px)}
+.cube-face.left{transform:rotateY(-90deg) translateZ(30px)}
+.cube-face.top{transform:rotateX(90deg) translateZ(30px)}
+.cube-face.bottom{transform:rotateX(-90deg) translateZ(30px)}
 
-.pip {
-    width: 10px;
-    height: 10px;
-    background: #171717;
-    border-radius: 50%;
-    align-self: center;
-    justify-self: center;
+.pip{
+    width:10px;
+    height:10px;
+    background:#171717;
+    border-radius:50%;
+    align-self:center;
+    justify-self:center;
 }
 
-.p1 { grid-area: 1 / 1; }
-.p2 { grid-area: 1 / 2; }
-.p3 { grid-area: 1 / 3; }
-.p4 { grid-area: 2 / 1; }
-.p5 { grid-area: 2 / 2; }
-.p6 { grid-area: 2 / 3; }
-.p7 { grid-area: 3 / 1; }
-.p8 { grid-area: 3 / 2; }
-.p9 { grid-area: 3 / 3; }
+.p1{grid-area:1 / 1}
+.p2{grid-area:1 / 2}
+.p3{grid-area:1 / 3}
+.p4{grid-area:2 / 1}
+.p5{grid-area:2 / 2}
+.p6{grid-area:2 / 3}
+.p7{grid-area:3 / 1}
+.p8{grid-area:3 / 2}
+.p9{grid-area:3 / 3}
 
-@keyframes cubeRotation {
-    from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    to { transform: rotateX(360deg) rotateY(720deg) rotateZ(360deg); }
+@keyframes cubeRotation{
+    from{transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}
+    to{transform:rotateX(360deg) rotateY(720deg) rotateZ(360deg)}
 }
 
 /* CARTE DA POKER */
 
-.playing-card {
-    position: absolute;
-    width: 68px;
-    height: 100px;
-    background: linear-gradient(145deg, #fff, #ededed);
-    border: 1px solid #bbb;
-    border-radius: 9px;
-    box-shadow: 0 8px 22px rgba(0,0,0,.25);
-    animation: pokerFloat 6s ease-in-out infinite;
-    transform-style: preserve-3d;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Georgia, serif;
+.playing-card{
+    position:absolute;
+    width:68px;
+    height:100px;
+    background:linear-gradient(145deg,#fff,#ededed);
+    border:1px solid #bbb;
+    border-radius:9px;
+    box-shadow:0 8px 22px rgba(0,0,0,.25);
+    animation:pokerFloat 6s ease-in-out infinite;
+    transform-style:preserve-3d;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Georgia,serif;
 }
 
-.card-red { color: #d71935; }
-.card-black { color: #171717; }
+.card-red{color:#d71935}
+.card-black{color:#171717}
 
-.card-value {
-    position: absolute;
-    top: 5px;
-    left: 7px;
-    font-size: 17px;
-    font-weight: bold;
-    line-height: 1;
+.card-value{
+    position:absolute;
+    top:5px;
+    left:7px;
+    font-size:17px;
+    font-weight:bold;
+    line-height:1;
 }
 
-.card-value.bottom {
-    top: auto;
-    left: auto;
-    right: 7px;
-    bottom: 5px;
-    transform: rotate(180deg);
+.card-value.bottom{
+    top:auto;
+    left:auto;
+    right:7px;
+    bottom:5px;
+    transform:rotate(180deg);
 }
 
-.card-suit {
-    font-size: 38px;
+.card-suit{font-size:38px}
+
+.joker-card{
+    background:linear-gradient(145deg,#fff,#e5d0ff);
+    color:#7626b5;
+    flex-direction:column;
+    font-family:Georgia,serif;
 }
 
-.joker-card {
-    background: linear-gradient(145deg, #fff, #e5d0ff);
-    color: #7626b5;
-    flex-direction: column;
-    font-family: Georgia, serif;
+.joker-card .joker-symbol{font-size:38px}
+.joker-card strong{font-size:13px;letter-spacing:2px}
+
+@keyframes pokerFloat{
+    0%,100%{transform:translateY(0) rotate(-12deg) rotateY(-10deg)}
+    50%{transform:translateY(-22px) rotate(12deg) rotateY(15deg)}
 }
 
-.joker-card .joker-symbol {
-    font-size: 38px;
+/* POSIZIONAMENTO DEI DADI */
+
+#authView .cube-die:nth-child(1){top:12%;left:8%}
+#authView .cube-die:nth-child(2){top:65%;left:12%;animation-duration:17s}
+#authView .cube-die:nth-child(3){top:15%;right:9%;animation-duration:19s}
+#authView .cube-die:nth-child(4){bottom:12%;right:12%;animation-duration:16s}
+#authView .cube-die:nth-child(5){top:48%;right:5%;animation-duration:21s}
+
+/* POSIZIONAMENTO DELLE CARTE */
+
+#authView .playing-card:nth-of-type(6){top:30%;left:24%}
+#authView .playing-card:nth-of-type(7){bottom:18%;left:32%;animation-delay:1s}
+#authView .playing-card:nth-of-type(8){top:12%;right:29%;animation-delay:2s}
+#authView .playing-card:nth-of-type(9){bottom:25%;right:25%;animation-delay:3s}
+#authView .playing-card:nth-of-type(10){top:60%;left:5%;animation-delay:1.5s}
+#authView .playing-card:nth-of-type(11){top:42%;right:12%;animation-delay:2.5s}
+
+@media(max-width:600px){
+.cube-die{width:45px;height:45px}
+.cube-face{
+    width:45px;
+    height:45px;
+    padding:6px;
+}
+.cube-face.front{transform:translateZ(22.5px)}
+.cube-face.back{transform:rotateY(180deg) translateZ(22.5px)}
+.cube-face.right{transform:rotateY(90deg) translateZ(22.5px)}
+.cube-face.left{transform:rotateY(-90deg) translateZ(22.5px)}
+.cube-face.top{transform:rotateX(90deg) translateZ(22.5px)}
+.cube-face.bottom{transform:rotateX(-90deg) translateZ(22.5px)}
+.pip{width:7px;height:7px}
+.playing-card{width:48px;height:72px}
+.card-value{font-size:12px}
+.card-suit{font-size:27px}
+.joker-card .joker-symbol{font-size:27px}
+.joker-card strong{font-size:9px}
+#authView .cube-die:nth-child(5){display:none}
 }
 
-.joker-card strong {
-    font-size: 13px;
-    letter-spacing: 2px;
-}
-
-@keyframes pokerFloat {
-    0%, 100% {
-        transform: translateY(0) rotate(-12deg) rotateY(-10deg);
-    }
-    50% {
-        transform: translateY(-22px) rotate(12deg) rotateY(15deg);
-    }
-}
-
-/* POSIZIONAMENTO */
-
-.cube-die:nth-child(1) { top: 12%; left: 8%; }
-.cube-die:nth-child(2) { top: 65%; left: 12%; animation-duration: 17s; }
-.cube-die:nth-child(3) { top: 15%; right: 9%; animation-duration: 19s; }
-.cube-die:nth-child(4) { bottom: 12%; right: 12%; animation-duration: 16s; }
-.cube-die:nth-child(5) { top: 48%; right: 5%; animation-duration: 21s; }
-
-.playing-card:nth-of-type(6) { top: 30%; left: 24%; }
-.playing-card:nth-of-type(7) { bottom: 18%; left: 32%; animation-delay: 1s; }
-.playing-card:nth-of-type(8) { top: 12%; right: 29%; animation-delay: 2s; }
-.playing-card:nth-of-type(9) { bottom: 25%; right: 25%; animation-delay: 3s; }
-.playing-card:nth-of-type(10) { top: 60%; left: 5%; animation-delay: 1.5s; }
-.playing-card:nth-of-type(11) { top: 42%; right: 12%; animation-delay: 2.5s; }
-
-@media(max-width: 600px) {
-    .cube-die {
-        transform: scale(.65);
-    }
-
-    .playing-card {
-        transform: scale(.65);
-    }
-
-    .cube-die:nth-child(5) {
-        display: none;
-    }
-}
+@media(prefers-reduced-motion:reduce){
+.cube-die,.playing-card{animation:none}
 }
 </style>
 </head>
+
 <body>
+
 <header class="top">
   <div class="brand">
     <img src="/elyzar-logo.jpeg" alt="ELYZAR">
     <span>ELYZAR</span>
   </div>
+
   <div class="header-right">
-  <select class="language" id="language" data-language-selector>
-    <option value="it">🇮🇹 Italiano</option>
-    <option value="en">🇬🇧 English</option>
-    <option value="sq">🇦🇱 Shqip</option>
-    <option value="de">🇩🇪 Deutsch</option>
-    <option value="fr">🇫🇷 Français</option>
-    <option value="es">🇪🇸 Español</option>
-    <option value="pt">🇵🇹 Português</option>
-    <option value="nl">🇳🇱 Nederlands</option>
-    <option value="pl">🇵🇱 Polski</option>
-    <option value="ro">🇷🇴 Română</option>
-    <option value="el">🇬🇷 Ελληνικά</option>
-    <option value="tr">🇹🇷 Türkçe</option>
-    <option value="ru">🇷🇺 Русский</option>
-    <option value="uk">🇺🇦 Українська</option>
-    <option value="ar">🇸🇦 العربية</option>
-    <option value="he">🇮🇱 עברית</option>
-    <option value="zh">🇨🇳 中文</option>
-    <option value="ja">🇯🇵 日本語</option>
-    <option value="ko">🇰🇷 한국어</option>
-    <option value="hi">🇮🇳 हिन्दी</option>
-    <option value="bn">🇧🇩 বাংলা</option>
-    <option value="id">🇮🇩 Bahasa Indonesia</option>
-    <option value="sv">🇸🇪 Svenska</option>
-</select>
+    <select class="language" id="language" data-language-selector>
+      <option value="it">🇮🇹 Italiano</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="sq">🇦🇱 Shqip</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="pt">🇵🇹 Português</option>
+      <option value="nl">🇳🇱 Nederlands</option>
+      <option value="pl">🇵🇱 Polski</option>
+      <option value="ro">🇷🇴 Română</option>
+      <option value="el">🇬🇷 Ελληνικά</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="uk">🇺🇦 Українська</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="he">🇮🇱 עברית</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+      <option value="bn">🇧🇩 বাংলা</option>
+      <option value="id">🇮🇩 Bahasa Indonesia</option>
+      <option value="sv">🇸🇪 Svenska</option>
+    </select>
+
     <div class="status" id="apiStatus">● Verifica server…</div>
   </div>
 </header>
-<div class="dice-background">
-<div class="dice-background">
+
+<main class="wrap">
+
+<section id="authView">
+
+  <div class="dice-background">
 
     <!-- DADO 1 -->
     <div class="cube-die">
-        <div class="cube-face front">
-            <i class="pip p5"></i>
-        </div>
-        <div class="cube-face back">
-            <i class="pip p1"></i><i class="pip p4"></i>
-            <i class="pip p7"></i><i class="pip p3"></i>
-            <i class="pip p6"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face right">
-            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face left">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p7"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face top">
-            <i class="pip p1"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face bottom">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p5"></i><i class="pip p7"></i>
-            <i class="pip p9"></i>
-        </div>
+      <div class="cube-face front"><i class="pip p5"></i></div>
+      <div class="cube-face back">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p4"></i><i class="pip p6"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face right">
+        <i class="pip p1"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face left">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face top">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face bottom">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
     </div>
 
     <!-- DADO 2 -->
     <div class="cube-die">
-        <div class="cube-face front">
-            <i class="pip p1"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face back">
-            <i class="pip p1"></i><i class="pip p4"></i>
-            <i class="pip p7"></i><i class="pip p3"></i>
-            <i class="pip p6"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face right">
-            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face left">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p7"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face top">
-            <i class="pip p1"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face bottom">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p5"></i><i class="pip p7"></i>
-            <i class="pip p9"></i>
-        </div>
+      <div class="cube-face front">
+        <i class="pip p1"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face back">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p4"></i><i class="pip p6"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face right">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face left">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face top">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face bottom">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
     </div>
 
     <!-- DADO 3 -->
     <div class="cube-die">
-        <div class="cube-face front">
-            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face back">
-            <i class="pip p1"></i><i class="pip p4"></i>
-            <i class="pip p7"></i><i class="pip p3"></i>
-            <i class="pip p6"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face right">
-            <i class="pip p5"></i>
-        </div>
-        <div class="cube-face left">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p7"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face top">
-            <i class="pip p1"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face bottom">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p5"></i><i class="pip p7"></i>
-            <i class="pip p9"></i>
-        </div>
+      <div class="cube-face front">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face back">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p4"></i><i class="pip p6"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face right"><i class="pip p5"></i></div>
+      <div class="cube-face left">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face top">
+        <i class="pip p1"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face bottom">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
     </div>
 
     <!-- DADO 4 -->
     <div class="cube-die">
-        <div class="cube-face front">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p7"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face back">
-            <i class="pip p1"></i><i class="pip p4"></i>
-            <i class="pip p7"></i><i class="pip p3"></i>
-            <i class="pip p6"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face right">
-            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face left">
-            <i class="pip p5"></i>
-        </div>
-        <div class="cube-face top">
-            <i class="pip p1"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face bottom">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p5"></i><i class="pip p7"></i>
-            <i class="pip p9"></i>
-        </div>
+      <div class="cube-face front">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face back">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face right">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face left"><i class="pip p5"></i></div>
+      <div class="cube-face top">
+        <i class="pip p1"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face bottom">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
     </div>
 
     <!-- DADO 5 -->
     <div class="cube-die">
-        <div class="cube-face front">
-            <i class="pip p1"></i><i class="pip p4"></i>
-            <i class="pip p7"></i><i class="pip p3"></i>
-            <i class="pip p6"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face back">
-            <i class="pip p5"></i>
-        </div>
-        <div class="cube-face right">
-            <i class="pip p1"></i>
-        </div>
-        <div class="cube-face left">
-            <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face top">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p7"></i><i class="pip p9"></i>
-        </div>
-        <div class="cube-face bottom">
-            <i class="pip p1"></i><i class="pip p3"></i>
-            <i class="pip p5"></i><i class="pip p7"></i>
-            <i class="pip p9"></i>
-        </div>
+      <div class="cube-face front">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p4"></i><i class="pip p6"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face back"><i class="pip p5"></i></div>
+      <div class="cube-face right"><i class="pip p1"></i><i class="pip p9"></i></div>
+      <div class="cube-face left">
+        <i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face top">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
+      <div class="cube-face bottom">
+        <i class="pip p1"></i><i class="pip p3"></i>
+        <i class="pip p4"></i><i class="pip p6"></i>
+        <i class="pip p7"></i><i class="pip p9"></i>
+      </div>
     </div>
 
     <!-- CARTE DA POKER -->
 
     <div class="playing-card card-red">
-        <span class="card-value">A<br>♥</span>
-        <span class="card-suit">♥</span>
-        <span class="card-value bottom">A<br>♥</span>
+      <span class="card-value">A<br>♥</span>
+      <span class="card-suit">♥</span>
+      <span class="card-value bottom">A<br>♥</span>
     </div>
 
     <div class="playing-card card-black">
-        <span class="card-value">K<br>♠</span>
-        <span class="card-suit">♠</span>
-        <span class="card-value bottom">K<br>♠</span>
+      <span class="card-value">K<br>♠</span>
+      <span class="card-suit">♠</span>
+      <span class="card-value bottom">K<br>♠</span>
     </div>
 
     <div class="playing-card card-red">
-        <span class="card-value">Q<br>♦</span>
-        <span class="card-suit">♦</span>
-        <span class="card-value bottom">Q<br>♦</span>
+      <span class="card-value">Q<br>♦</span>
+      <span class="card-suit">♦</span>
+      <span class="card-value bottom">Q<br>♦</span>
     </div>
 
     <div class="playing-card card-black">
-        <span class="card-value">J<br>♣</span>
-        <span class="card-suit">♣</span>
-        <span class="card-value bottom">J<br>♣</span>
+      <span class="card-value">J<br>♣</span>
+      <span class="card-suit">♣</span>
+      <span class="card-value bottom">J<br>♣</span>
     </div>
 
     <!-- JOLLY -->
+
     <div class="playing-card joker-card">
-        <span class="joker-symbol">★</span>
-        <strong>JOKER</strong>
+      <span class="joker-symbol">★</span>
+      <strong>JOKER</strong>
     </div>
 
     <div class="playing-card joker-card">
-        <span class="joker-symbol">♛</span>
-        <strong>JOKER</strong>
+      <span class="joker-symbol">♛</span>
+      <strong>JOKER</strong>
     </div>
 
-</div>
-<main class="wrap">
+  </div>
 
   <div class="hero">
     <div>
@@ -487,39 +482,50 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
     <img class="hero-logo" src="/elyzar-logo.jpeg" alt="ELYZAR">
   </div>
+
   <div class="panel auth">
     <div class="eyebrow" data-i18n="personalArea">Area personale</div>
     <h2 id="authtitle" data-i18n="login">Accedi</h2>
     <p class="muted" id="authSub">Inserisci le tue credenziali per continuare.</p>
+
     <form id="authForm">
       <label class="field" id="identifierField">
         <span id="identifierLabel">Email oppure nome utente</span>
         <input id="identifier" autocomplete="username" required placeholder="Email oppure username">
       </label>
+
       <label class="field hidden" id="emailField">
         <span>Email</span>
         <input id="email" type="email" autocomplete="email" placeholder="La tua email">
       </label>
+
       <label class="field hidden" id="usernameField">
         <span>Nome utente</span>
         <input id="username" autocomplete="username" minlength="3" maxlength="24" placeholder="Scegli uno username">
       </label>
+
       <label class="field">
         <span>Password</span>
         <input id="password" type="password" autocomplete="current-password" minlength="12" required placeholder="Almeno 12 caratteri">
       </label>
+
       <button class="btn wide" id="submitBtn">ACCEDI</button>
     </form>
+
     <div class="toast" id="authMessage" role="status"></div>
+
     <div class="switch">
       <span id="switchText">Non hai un account?</span>
       <button id="switchMode" type="button" data-i18n="register">Registrati</button>
     </div>
+
     <div class="notice">Questa versione utilizza esclusivamente account e crediti dimostrativi. Non supporta depositi, prelievi o gioco con denaro reale.</div>
   </div>
+
 </section>
 
 <section id="dashboard" class="hidden">
+
   <div class="dash-head">
     <div>
       <div class="eyebrow">Area giocatore</div>
@@ -530,32 +536,39 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 
   <div class="panel">
-<div class="eyebrow" data-i18n="demoWallet">Portafoglio demo</div>
+    <div class="eyebrow" data-i18n="demoWallet">Portafoglio demo</div>
     <div class="balance"><span id="balance">0</span> <small style="font-size:13px">CREDITI</small></div>
     <p class="muted" style="margin-bottom:0">Saldo dimostrativo. Nessun valore monetario e nessuna possibilità di prelievo.</p>
   </div>
 
   <div class="section-title">
-  <div class="eyebrow" data-i18n="demoWallet">Portafoglio demo</div>
+    <div class="eyebrow" data-i18n="demoWallet">Portafoglio demo</div>
     <span class="pill">DEMO</span>
   </div>
 
   <div class="grid">
+
     <article class="game">
-      <div class="icon">♛</div><h3>Royal Slots</h3>
+      <div class="icon">♛</div>
+      <h3>Royal Slots</h3>
       <p>Slot demo · Gira i rulli</p>
       <button class="btn secondary" onclick="openGame('slots')">GIOCA</button>
     </article>
+
     <article class="game">
-      <div class="icon">♦</div><h3>Blackjack 21</h3>
+      <div class="icon">♦</div>
+      <h3>Blackjack 21</h3>
       <p>Carte demo · Sfida il banco</p>
       <button class="btn secondary" onclick="openGame('blackjack')">GIOCA</button>
     </article>
+
     <article class="game">
-      <div class="icon">🎡</div><h3>Roulette</h3>
+      <div class="icon">🎡</div>
+      <h3>Roulette</h3>
       <p>Ruota demo · Scegli la puntata</p>
       <button class="btn secondary" onclick="openGame('roulette')">GIOCA</button>
     </article>
+
   </div>
 
   <section id="gameView" class="panel game-view hidden">
@@ -570,14 +583,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </section>
 
   <div class="section-title">
-    <div><div class="eyebrow">Attività</div><h2 data-i18n="history">Storico partite</h2></div>
+    <div>
+      <div class="eyebrow">Attività</div>
+      <h2 data-i18n="history">Storico partite</h2>
+    </div>
     <button class="btn secondary" onclick="loadHistory()" data-i18n="refresh">AGGIORNA</button>
   </div>
+
   <div class="panel">
     <div id="historyList" class="history-list"><p class="muted">Caricamento storico…</p></div>
   </div>
 
   <div class="notice" data-i18n="demoNotice">ELYZAR utilizza esclusivamente crediti virtuali dimostrativi, privi di valore monetario. Non sono disponibili depositi o prelievi.</div>
+
 </section>
 </main>
 
@@ -585,6 +603,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <script>
 const $ = id => document.getElementById(id);
+
 let mode = "login";
 let token = localStorage.getItem("elyzar_token");
 let currentGame = null;
@@ -606,20 +625,24 @@ function updateBalance(value){
 
 function updateForm(){
   const registering=mode==="register";
-  $("authTitle").textContent=registering?"Crea account":"Accedi";
+
+  $("authtitle").textContent=registering?"Crea account":"Accedi";
   $("authSub").textContent=registering?"Inserisci username, email e password.":"Accedi con email oppure nome utente.";
   $("submitBtn").textContent=registering?"REGISTRATI":"ACCEDI";
   $("switchText").textContent=registering?"Hai già un account?":"Non hai un account?";
   $("switchMode").textContent=registering?"Accedi":"Registrati";
   $("identifierLabel").textContent="Email oppure nome utente";
   $("identifier").placeholder="Email oppure username";
+
   $("identifier").value="";
   $("email").value="";
   $("username").value="";
   $("password").value="";
+
   $("emailField").classList.toggle("hidden",!registering);
   $("usernameField").classList.toggle("hidden",!registering);
   $("identifierField").classList.toggle("hidden",registering);
+
   $("identifier").required=!registering;
   $("email").required=registering;
   $("username").required=registering;
@@ -648,9 +671,15 @@ async function api(path,options={}){
       ...(options.headers||{})
     }
   });
+
   let data={};
-  try{data=await res.json()}catch{}
+
+  try{
+    data=await res.json();
+  }catch{}
+
   if(!res.ok)throw new Error(data.error||"Errore nella richiesta.");
+
   return data;
 }
 
@@ -668,17 +697,34 @@ $("switchMode").onclick=()=>{
 
 $("authForm").onsubmit=async e=>{
   e.preventDefault();
+
   const button=$("submitBtn");
   button.disabled=true;
+
   setMessage("authMessage","");
+
   try{
     const body=mode==="register"
-      ?{username:$("username").value.trim(),email:$("email").value.trim(),password:$("password").value}
-      :{identifier:$("identifier").value.trim(),password:$("password").value};
-    const data=await api("/api/auth/"+mode,{method:"POST",body:JSON.stringify(body)});
+      ?{
+        username:$("username").value.trim(),
+        email:$("email").value.trim(),
+        password:$("password").value
+      }
+      :{
+        identifier:$("identifier").value.trim(),
+        password:$("password").value
+      };
+
+    const data=await api("/api/auth/"+mode,{
+      method:"POST",
+      body:JSON.stringify(body)
+    });
+
     token=data.token;
     localStorage.setItem("elyzar_token",token);
+
     showDashboard(data.user);
+
   }catch(err){
     setMessage("authMessage",err.message,true);
   }finally{
@@ -703,7 +749,9 @@ function closeGame(){
 function openGame(game){
   currentGame=game;
   blackjackSession=null;
+
   setMessage("gameMessage","");
+
   $("gameView").classList.remove("hidden");
   $("gameView").scrollIntoView({behavior:"smooth",block:"start"});
 
@@ -728,9 +776,11 @@ function betControl(){
 
 function readBet(){
   const bet=Number($("bet").value);
+
   if(!Number.isSafeInteger(bet)||bet<1||bet>10000){
     throw new Error("Inserisci una puntata intera tra 1 e 10.000 crediti.");
   }
+
   return bet;
 }
 
@@ -738,14 +788,19 @@ function renderSlots(){
   gameShell("♛ Royal Slots",`
     <div class="game-box">
       <p class="muted">Tre rulli. Il risultato viene generato dal server.</p>
+
       ${betControl()}
+
       <div class="slot-reels">
         <div class="reel" id="reel1">?</div>
         <div class="reel" id="reel2">?</div>
         <div class="reel" id="reel3">?</div>
       </div>
+
       <div class="game-result" id="slotResult">Pronto a giocare?</div>
+
       <button class="btn" id="spinBtn" onclick="playSlots()">GIRA I RULLI</button>
+
       <p class="muted">Combinazioni: 3 uguali oppure 2 simboli uguali consecutivi.</p>
     </div>`);
 }
@@ -753,25 +808,48 @@ function renderSlots(){
 async function playSlots(){
   const button=$("spinBtn");
   button.disabled=true;
+
   try{
     const bet=readBet();
-    const data=await api("/api/games/slots",{method:"POST",body:JSON.stringify({bet})});
-    const icons={CHERRY:"🍒",LEMON:"🍋",BELL:"🔔",STAR:"⭐",DIAMOND:"💎"};
-    data.reels.forEach((symbol,i)=>$("reel"+(i+1)).textContent=icons[symbol]||symbol);
+
+    const data=await api("/api/games/slots",{
+      method:"POST",
+      body:JSON.stringify({bet})
+    });
+
+    const icons={
+      CHERRY:"🍒",
+      LEMON:"🍋",
+      BELL:"🔔",
+      STAR:"⭐",
+      DIAMOND:"💎"
+    };
+
+    data.reels.forEach((symbol,i)=>{
+      $("reel"+(i+1)).textContent=icons[symbol]||symbol;
+    });
+
     $("slotResult").textContent=data.payout>0
       ?`VITTORIA · +${formatCredits(data.payout)} crediti`
       :"Nessuna vincita questa volta";
+
     updateBalance(data.credits);
     await loadHistory();
-  }catch(err){setMessage("gameMessage",err.message,true)}
-  finally{button.disabled=false}
+
+  }catch(err){
+    setMessage("gameMessage",err.message,true);
+  }finally{
+    button.disabled=false;
+  }
 }
 
 function renderRoulette(){
   gameShell("🎡 Roulette",`
     <div class="game-box">
       <p class="muted">Scegli una modalità e prova la roulette europea 0–36.</p>
+
       ${betControl()}
+
       <div class="game-controls">
         <label>Tipo di puntata
           <select class="control" id="rouletteType" onchange="updateRouletteSelection()">
@@ -780,58 +858,98 @@ function renderRoulette(){
             <option value="parity">Pari o dispari</option>
           </select>
         </label>
+
         <label>Selezione
           <select class="control" id="rouletteSelection"></select>
         </label>
       </div>
+
       <div class="roulette-number" id="rouletteResult">?</div>
       <div class="game-result" id="rouletteMessage">Fai la tua scelta</div>
+
       <button class="btn" id="rouletteBtn" onclick="playRoulette()">GIRA LA ROULETTE</button>
     </div>`);
+
   updateRouletteSelection();
 }
 
 function updateRouletteSelection(){
   const type=$("rouletteType").value;
   const select=$("rouletteSelection");
+
   let values=[];
-  if(type==="number")values=Array.from({length:37},(_,i)=>[String(i),String(i)]);
-  if(type==="color")values=[["red","Rosso"],["black","Nero"]];
-  if(type==="parity")values=[["even","Pari"],["odd","Dispari"]];
-  select.innerHTML=values.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join("");
+
+  if(type==="number"){
+    values=Array.from({length:37},(_,i)=>[String(i),String(i)]);
+  }
+
+  if(type==="color"){
+    values=[["red","Rosso"],["black","Nero"]];
+  }
+
+  if(type==="parity"){
+    values=[["even","Pari"],["odd","Dispari"]];
+  }
+
+  select.innerHTML=values.map(v=>
+    `<option value="${v[0]}">${v[1]}</option>`
+  ).join("");
 }
 
 async function playRoulette(){
   const button=$("rouletteBtn");
   button.disabled=true;
+
   try{
     const bet=readBet();
     const type=$("rouletteType").value;
-    const selection=type==="number"?Number($("rouletteSelection").value):$("rouletteSelection").value;
-    const data=await api("/api/games/roulette",{method:"POST",body:JSON.stringify({bet,type,selection})});
+
+    const selection=type==="number"
+      ?Number($("rouletteSelection").value)
+      :$("rouletteSelection").value;
+
+    const data=await api("/api/games/roulette",{
+      method:"POST",
+      body:JSON.stringify({bet,type,selection})
+    });
+
     $("rouletteResult").textContent=data.number;
-    $("rouletteResult").style.color=data.color==="red"?"#ed5555":data.color==="black"?"#eee":"#4acb83";
+
+    $("rouletteResult").style.color=
+      data.color==="red"?"#ed5555":
+      data.color==="black"?"#eee":"#4acb83";
+
     $("rouletteMessage").textContent=data.won
       ?`HAI VINTO · +${formatCredits(data.payout)} crediti`
       :"Nessuna vincita";
+
     updateBalance(data.credits);
     await loadHistory();
-  }catch(err){setMessage("gameMessage",err.message,true)}
-  finally{button.disabled=false}
+
+  }catch(err){
+    setMessage("gameMessage",err.message,true);
+  }finally{
+    button.disabled=false;
+  }
 }
 
 function renderBlackjack(){
   gameShell("♦ Blackjack 21",`
     <div class="game-box">
       <p class="muted">Il banco pesca fino a 17. Il risultato è gestito dal server.</p>
+
       ${betControl()}
+
       <div class="hand-title">LE TUE CARTE</div>
       <div class="cards" id="playerCards">—</div>
       <div id="playerTotal" class="muted"></div>
+
       <div class="hand-title">CARTE DEL BANCO</div>
       <div class="cards" id="dealerCards">—</div>
       <div id="dealerTotal" class="muted"></div>
+
       <div class="game-result" id="blackjackResult">Inizia una nuova partita</div>
+
       <button class="btn" id="startBlackjack" onclick="startBlackjack()">NUOVA PARTITA</button>
       <button class="btn secondary hidden" id="hitBtn" onclick="blackjackHit()">CARTA</button>
       <button class="btn secondary hidden" id="standBtn" onclick="blackjackStand()">STAI</button>
@@ -840,13 +958,16 @@ function renderBlackjack(){
 
 function cardHtml(card){
   if(card.hidden)return `<div class="card">?</div>`;
+
   const red=["♥","♦"].includes(card.suit);
+
   return `<div class="card ${red?"red":""}">${card.rank}${card.suit}</div>`;
 }
 
 function showBlackjackCards(data,showDealer=false){
   $("playerCards").innerHTML=(data.player||[]).map(cardHtml).join("");
   $("playerTotal").textContent="Totale: "+(data.playerTotal??"");
+
   if(showDealer&&data.dealer){
     $("dealerCards").innerHTML=data.dealer.map(cardHtml).join("");
     $("dealerTotal").textContent="Totale banco: "+(data.dealerTotal??"");
@@ -864,48 +985,77 @@ function blackjackButtons(active){
 
 async function startBlackjack(){
   if(blackjackBusy)return;
+
   blackjackBusy=true;
   $("startBlackjack").disabled=true;
+
   try{
     const bet=readBet();
-    const data=await api("/api/games/blackjack/start",{method:"POST",body:JSON.stringify({bet})});
+
+    const data=await api("/api/games/blackjack/start",{
+      method:"POST",
+      body:JSON.stringify({bet})
+    });
+
     blackjackSession=data.sessionId;
+
     showBlackjackCards(data,!!data.dealerTotal);
     updateBalance(data.credits);
+
     if(data.outcome!=="playing"){
       $("blackjackResult").textContent="Risultato: "+data.outcome;
+
       blackjackSession=null;
       blackjackButtons(false);
+
       await loadHistory();
+
     }else{
       $("blackjackResult").textContent="Scegli: carta oppure stai";
       blackjackButtons(true);
     }
-  }catch(err){setMessage("gameMessage",err.message,true)}
-  finally{
+
+  }catch(err){
+    setMessage("gameMessage",err.message,true);
+  }finally{
     blackjackBusy=false;
-    if($("startBlackjack"))$("startBlackjack").disabled=false;
+
+    if($("startBlackjack")){
+      $("startBlackjack").disabled=false;
+    }
   }
 }
 
 async function blackjackHit(){
   if(!blackjackSession||blackjackBusy)return;
+
   blackjackBusy=true;
   $("hitBtn").disabled=true;
   $("standBtn").disabled=true;
+
   try{
-    const data=await api("/api/games/blackjack/hit",{method:"POST",body:JSON.stringify({sessionId:blackjackSession})});
+    const data=await api("/api/games/blackjack/hit",{
+      method:"POST",
+      body:JSON.stringify({sessionId:blackjackSession})
+    });
+
     showBlackjackCards(data,false);
+
     if(data.outcome==="bust"){
       $("blackjackResult").textContent="Sballato. Hai superato 21.";
+
       blackjackSession=null;
       blackjackButtons(false);
+
       await refreshAccount();
       await loadHistory();
     }
-  }catch(err){setMessage("gameMessage",err.message,true)}
-  finally{
+
+  }catch(err){
+    setMessage("gameMessage",err.message,true);
+  }finally{
     blackjackBusy=false;
+
     if($("hitBtn"))$("hitBtn").disabled=false;
     if($("standBtn"))$("standBtn").disabled=false;
   }
@@ -913,19 +1063,32 @@ async function blackjackHit(){
 
 async function blackjackStand(){
   if(!blackjackSession||blackjackBusy)return;
+
   blackjackBusy=true;
   $("hitBtn").disabled=true;
   $("standBtn").disabled=true;
+
   try{
-    const data=await api("/api/games/blackjack/stand",{method:"POST",body:JSON.stringify({sessionId:blackjackSession})});
+    const data=await api("/api/games/blackjack/stand",{
+      method:"POST",
+      body:JSON.stringify({sessionId:blackjackSession})
+    });
+
     showBlackjackCards(data,true);
-    $("blackjackResult").textContent="Risultato: "+data.outcome+" · Vincita: "+formatCredits(data.payout);
+
+    $("blackjackResult").textContent=
+      "Risultato: "+data.outcome+" · Vincita: "+formatCredits(data.payout);
+
     updateBalance(data.credits);
+
     blackjackSession=null;
     blackjackButtons(false);
+
     await loadHistory();
-  }catch(err){setMessage("gameMessage",err.message,true)}
-  finally{
+
+  }catch(err){
+    setMessage("gameMessage",err.message,true);
+  }finally{
     blackjackBusy=false;
   }
 }
@@ -934,20 +1097,32 @@ async function loadHistory(){
   try{
     const data=await api("/api/games/history");
     const list=$("historyList");
+
     if(!data.history.length){
       list.innerHTML='<p class="muted">Non hai ancora giocato.</p>';
       return;
     }
+
     list.innerHTML=data.history.map(item=>{
       const positive=Number(item.net_result)>0;
       const negative=Number(item.net_result)<0;
       const resultClass=positive?"win":negative?"loss":"";
       const date=new Date(item.created_at).toLocaleString("it-IT");
+
       return `<div class="history-item">
-        <div><strong>${escapeHtml(item.game.toUpperCase())}</strong><br><span class="muted">${escapeHtml(date)}</span><br><span class="muted">Puntata: ${formatCredits(item.bet)}</span></div>
-        <div style="text-align:right"><strong class="${resultClass}">${positive?"+":""}${formatCredits(item.net_result)}</strong><br><span class="muted">Vincita: ${formatCredits(item.payout)}</span></div>
+        <div>
+          <strong>${escapeHtml(item.game.toUpperCase())}</strong><br>
+          <span class="muted">${escapeHtml(date)}</span><br>
+          <span class="muted">Puntata: ${formatCredits(item.bet)}</span>
+        </div>
+
+        <div style="text-align:right">
+          <strong class="${resultClass}">${positive?"+":""}${formatCredits(item.net_result)}</strong><br>
+          <span class="muted">Vincita: ${formatCredits(item.payout)}</span>
+        </div>
       </div>`;
     }).join("");
+
   }catch(err){
     $("historyList").innerHTML='<p class="error">Impossibile caricare lo storico.</p>';
   }
@@ -955,17 +1130,23 @@ async function loadHistory(){
 
 function escapeHtml(value){
   return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[char]);
 }
-
 
 (async()=>{
   try{
     const response=await fetch("/api/health");
+
     if(!response.ok)throw new Error();
+
     $("apiStatus").textContent="● Server operativo";
     $("apiStatus").style.color="#c5a65e";
+
   }catch{
     $("apiStatus").textContent="● Server non disponibile";
   }
@@ -974,6 +1155,7 @@ function escapeHtml(value){
     try{
       const data=await api("/api/me");
       showDashboard(data.user);
+
     }catch{
       localStorage.removeItem("elyzar_token");
       token=null;
@@ -983,8 +1165,9 @@ function escapeHtml(value){
 
 updateForm();
 </script>
+
 <script src="/translations-data.js"></script>
 <script src="/i18n.js"></script>
+
 </body>
 </html>
-```
