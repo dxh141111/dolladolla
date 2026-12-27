@@ -1062,3 +1062,28 @@ Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
     heroWelcome: "Välkommen till"
   }
 });
+Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+  it: { authSubtitle: "Inserisci le tue credenziali per continuare." },
+  en: { authSubtitle: "Enter your credentials to continue." },
+  sq: { authSubtitle: "Vendosni kredencialet tuaja për të vazhduar." },
+  de: { authSubtitle: "Gib deine Zugangsdaten ein, um fortzufahren." },
+  fr: { authSubtitle: "Saisissez vos identifiants pour continuer." },
+  es: { authSubtitle: "Introduce tus credenciales para continuar." },
+  pt: { authSubtitle: "Insira suas credenciais para continuar." },
+  nl: { authSubtitle: "Voer je inloggegevens in om door te gaan." },
+  pl: { authSubtitle: "Wprowadź dane logowania, aby kontynuować." },
+  ro: { authSubtitle: "Introdu datele de conectare pentru a continua." },
+  el: { authSubtitle: "Εισαγάγετε τα στοιχεία σύνδεσής σας για να συνεχίσετε." },
+  tr: { authSubtitle: "Devam etmek için giriş bilgilerinizi girin." },
+  ru: { authSubtitle: "Введите свои учетные данные, чтобы продолжить." },
+  uk: { authSubtitle: "Введіть свої облікові дані, щоб продовжити." },
+  ar: { authSubtitle: "أدخل بيانات الاعتماد للمتابعة." },
+  he: { authSubtitle: "הזן את פרטי ההתחברות שלך כדי להמשיך." },
+  zh: { authSubtitle: "请输入您的登录信息以继续。" },
+  ja: { authSubtitle: "続行するにはログイン情報を入力してください。" },
+  ko: { authSubtitle: "계속하려면 로그인 정보를 입력하세요." },
+  hi: { authSubtitle: "जारी रखने के लिए अपनी लॉगिन जानकारी दर्ज करें।" },
+  bn: { authSubtitle: "চালিয়ে যেতে আপনার লগইন তথ্য লিখুন।" },
+  id: { authSubtitle: "Masukkan kredensial Anda untuk melanjutkan." },
+  sv: { authSubtitle: "Ange dina inloggningsuppgifter för att fortsätta." }
+});
