@@ -373,12 +373,8 @@ checkServer();
 restoreSession();
 </script>
 
-<script src="/translations-data.js"></script>
-<script src="/i18n.js"></script>
-
-<script>
+<script src="/translations-data.js"></script><script src="/i18n.js"></script><script>
 document.addEventListener("elyzar:languageChanged", updateForm);
-</script>
-
-</body>
+updateForm();
+</script></body>
 </html>
