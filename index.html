@@ -23,11 +23,28 @@ top:0;
 z-index:10;
 }
 
+.brand{
+    display:flex;
+    align-items:center;
+    border-radius:14px;
+    overflow:hidden;
+}
+
 .brand img{
-width:180px;
-height:58px;
-object-fit:contain;
-display:block;
+    width:180px;
+    height:58px;
+    max-width:none;
+    object-fit:contain;
+    display:block;
+    border-radius:14px;
+    filter:drop-shadow(0 0 10px rgba(220,0,25,0.95));
+}
+
+@media(max-width:760px){
+    .brand img{
+        width:135px;
+        height:46px;
+    }
 }
 
 @media(max-width:760px){
