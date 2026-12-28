@@ -369,7 +369,11 @@ async function restoreSession(){
  try{const data=await api("/api/me");if(!data.user)throw new Error("Sessione non valida");showDashboard(data.user)}
  catch{setToken(null);showAuth()}
 }
-checkServer();restoreSession();
+window.addEventListener("elyzar:languageChanged", updateForm);
+
+updateForm();
+checkServer();
+restoreSession();
 </script>
 <script src="/translations-data.js"></script>
 <script src="/i18n.js"></script>
