@@ -154,13 +154,17 @@ return true;
 
 function init() {
 
-applyTranslations();
+  document.querySelectorAll("[data-language-selector]").forEach(selector => {
 
-document.querySelectorAll("[data-language-selector]").forEach(selector => {
-  selector.value = currentLanguage;
-});
+    selector.addEventListener("change", function() {
+      setLanguage(this.value);
+    });
 
-applyTranslations();
+    selector.value = currentLanguage;
+
+  });
+
+  applyTranslations();
 
 }
 
