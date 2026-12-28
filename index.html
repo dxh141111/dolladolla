@@ -146,10 +146,19 @@ height:46px;
   <div class="panel auth">
     <div class="eyebrow" data-i18n="personalArea">Area personale</div><h2 id="authtitle" data-i18n="login">Accedi</h2><p class="muted" id="authSub" data-i18n="authSubtitle">Inserisci le tue credenziali per continuare.</p>
     <form id="authForm">
-      <label class="field" id="identifierField"> ... </label>
-      <label class="field hidden" id="emailField"> ... </label>
-      <label class="field hidden" id="usernameField"> ... </label>
-      <label class="field"> ... </label>
+      <label class="field" id="identifierField">    
+  <span id="identifierLabel" data-i18n="username">Username</span>    
+  <input id="identifier" autocomplete="username" required placeholder="Enter email or username">    
+</label><label class="field hidden" id="emailField">    
+  <span data-i18n="email">Email</span>    
+  <input id="email" type="email" autocomplete="email" placeholder="Your email">    
+</label><label class="field hidden" id="usernameField">    
+  <span data-i18n="username">Username</span>    
+  <input id="username" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username">    
+</label><label class="field">    
+  <span data-i18n="password">Password</span>    
+  <input id="password" type="password" autocomplete="current-password" minlength="0" maxlength="128" required placeholder="Enter your password">    
+</label>
       <button class="btn wide" id="submitBtn" type="submit">ACCEDI</button>
     </form>
     <div class="toast" id="authMessage" role="status" aria-live="polite"></div>
