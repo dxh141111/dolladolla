@@ -196,17 +196,33 @@ function setToken(value){
 }
 function updateForm(){
  const registering=mode==="register";
- $("authtitle").textContent=registering?"Crea account":"Accedi";
- $("authSub").textContent=registering?"Inserisci username, email e password.":"Inserisci le credenziali del tuo account.";
- $("submitBtn").textContent=registering?"REGISTRATI":"ACCEDI";
- $("switchText").textContent=registering?"Hai già un account?":"Non hai un account?";
- $("switchMode").textContent=registering?"Accedi":"Registrati";
- $("emailField").classList.toggle("hidden",!registering);$("usernameField").classList.toggle("hidden",!registering);$("identifierField").classList.toggle("hidden",registering);
- $("identifier").required=!registering;$("email").required=registering;$("username").required=registering;
- $("identifier").disabled=registering;$("email").disabled=!registering;$("username").disabled=!registering;
+
+ $("authtitle").textContent=window.t(registering?"register":"login");
+
+ $("authSub").textContent=window.t(registering?"authRegisterSubtitle":"authLoginSubtitle");
+
+ $("submitBtn").textContent=window.t(registering?"submitRegister":"submitLogin");
+
+ $("switchText").textContent=window.t(registering?"hasAccount":"noAccount");
+
+ $("switchMode").textContent=window.t(registering?"login":"register");
+
+ $("emailField").classList.toggle("hidden",!registering);
+ $("usernameField").classList.toggle("hidden",!registering);
+ $("identifierField").classList.toggle("hidden",registering);
+
+ $("identifier").required=!registering;
+ $("email").required=registering;
+ $("username").required=registering;
+
+ $("identifier").disabled=registering;
+ $("email").disabled=!registering;
+ $("username").disabled=!registering;
+
  $("password").autocomplete=registering?"new-password":"current-password";
  $("password").minLength=registering?12:0;
- $("password").placeholder=registering?"Almeno 12 caratteri":"Inserisci la password";
+
+ $("password").placeholder=window.t(registering?"passwordPlaceholderRegister":"passwordPlaceholderLogin");
 }
 function showDashboard(user){
  $("authView").classList.add("hidden");$("dashboard").classList.remove("hidden");
