@@ -149,17 +149,7 @@ function init() {
 applyTranslations();
 
 document.querySelectorAll("[data-language-selector]").forEach(selector => {
-selector.addEventListener("change",function() {
-setLanguage(this.value);
-});
-});
-
-document.querySelectorAll("[data-language-selector]").forEach(selector => {
-selector.innerHTML = LANGUAGES.map(language =>
-`<option value="${language.code}">${language.name}</option>`
-).join("");
-
-selector.value = currentLanguage;
+  selector.value = currentLanguage;
 });
 
 applyTranslations();
