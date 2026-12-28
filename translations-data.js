@@ -857,7 +857,16 @@ historyBet:"Basti",
 historyPayout:"Fitimi"
 }
 };
-Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+function mergeExtraTranslations(additions) {
+  Object.entries(additions).forEach(([language, values]) => {
+    window.ELYZAR_EXTRA_TRANSLATIONS[language] = {
+      ...(window.ELYZAR_EXTRA_TRANSLATIONS[language] || {}),
+      ...values
+    };
+  });
+}
+
+mergeExtraTranslations({
 
 de: {
 tagline:"Dein Gaming-Bereich",demoBadge:"DEMO-MODUS",personalArea:"Persönlicher Bereich",identifier:"E-Mail oder Benutzername",identifierPlaceholder:"E-Mail oder Benutzername eingeben",passwordMin:"Mindestens 6 Zeichen",submitLogin:"Anmelden",submitRegister:"Registrieren",noAccount:"Noch kein Konto?",hasAccount:"Du hast bereits ein Konto?",welcomeBack:"Willkommen zurück",demoWallet:"Demo-Guthaben",availableGames:"Verfügbare Spiele",refresh:"Aktualisieren",noGamesYet:"Keine Spiele verfügbar",betCredits:"Einsatz in Credits",invalidBet:"Gib einen gültigen Einsatz ein",readyToPlay:"Bereit zum Spielen?",newGame:"Neues Spiel",drawCard:"Karte ziehen",stay:"Stehen",total:"Gesamt",payout:"Auszahlung",result:"Ergebnis",serverOnline:"Server online",serverUnavailable:"Server nicht verfügbar",heroTitle:"Willkommen in der Welt von ELYZAR",heroDescription:"Dein Spielerlebnis beginnt hier.",authLoginSubtitle:"Melde dich bei deinem Konto an",authRegisterSubtitle:"Erstelle dein Konto",credentials:"Zugangsdaten",emailLabel:"E-Mail",emailPlaceholder:"E-Mail eingeben",usernameLabel:"Benutzername",usernamePlaceholder:"Benutzername wählen",passwordLabel:"Passwort",passwordPlaceholderLogin:"Passwort eingeben",passwordPlaceholderRegister:"Passwort erstellen",demoDisclaimer:"Du verwendest virtuelle Credits. Kein echtes Geld.",playerArea:"Spielerbereich",yourElyzarSpace:"Dein ELYZAR-Bereich",creditsUpper:"CREDITS",demoBalanceDisclaimer:"Virtuelles Demoguthaben",demoTag:"DEMO",slotsDescription:"Versuche dein Glück an den Spielautomaten",blackjackDescription:"Fordere den Dealer beim Blackjack heraus",rouletteDescription:"Setze und drehe das Roulette",playButton:"Spielen",backToGames:"Zurück zu den Spielen",activity:"Aktivität",historyLoading:"Verlauf wird geladen...",footerDevelopment:"Plattform in Entwicklung",footerDisclaimer:"Demomodus. Kein echtes Geld.",serverChecking:"Server wird überprüft...",slotIntro:"Gib deinen Einsatz ein und starte die Walzen.",spinReels:"Drehen",slotServerNotice:"Das Spiel wird vom Server verarbeitet.",noWinThisTime:"Diesmal kein Gewinn.",rouletteIntro:"Wähle deinen Einsatz und drehe das Roulette.",betType:"Einsatzart",numberBet:"Zahl",colorBet:"Farbe",parityBet:"Gerade oder ungerade",red:"Rot",black:"Schwarz",even:"Gerade",odd:"Ungerade",makeChoice:"Wähle eine Option",spinRoulette:"Roulette drehen",rouletteInvalid:"Wähle einen gültigen Einsatz.",noWin:"Kein Gewinn.",blackjackIntro:"Spiele gegen den Dealer.",yourCards:"Deine Karten",dealerCards:"Karten des Dealers",dealerTotal:"Punktzahl des Dealers",chooseHitOrStand:"Entscheide, ob du eine Karte ziehst oder stehen bleibst.",cardReceived:"Karte erhalten",hitOrStandAgain:"Du kannst erneut ziehen oder stehen bleiben.",gameInProgress:"Spiel läuft",outcomePrefix:"Ergebnis:",sessionInvalid:"Ungültige Sitzung.",authIncomplete:"Fülle alle erforderlichen Felder aus.",serverConnectionError:"Verbindung zum Server nicht möglich.",slotsInvalidResponse:"Ungültige Serverantwort.",rouletteInvalidResponse:"Ungültige Roulette-Antwort.",blackjackSessionMissing:"Blackjack-Sitzung nicht verfügbar.",historyEmpty:"Noch keine Aktivitäten vorhanden.",historyLoadError:"Verlauf konnte nicht geladen werden.",betLabel:"Einsatz",historyBet:"Einsatz",historyPayout:"Auszahlung"
@@ -884,7 +893,7 @@ tagline:"Twoja przestrzeń gier",demoBadge:"TRYB DEMO",personalArea:"Strefa osob
 }
 
 });
-Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+mergeExtraTranslations({
 
 ro: {
 tagline:"Spațiul tău de joc",demoBadge:"MOD DEMO",personalArea:"Zona personală",identifier:"E-mail sau nume de utilizator",identifierPlaceholder:"Introdu e-mailul sau numele de utilizator",passwordMin:"Minimum 6 caractere",submitLogin:"Autentificare",submitRegister:"Înregistrare",noAccount:"Nu ai un cont?",hasAccount:"Ai deja un cont?",welcomeBack:"Bine ai revenit",demoWallet:"Portofel demo",availableGames:"Jocuri disponibile",refresh:"Reîmprospătează",noGamesYet:"Nu există jocuri disponibile",betCredits:"Pariază credite",invalidBet:"Introdu un pariu valid",readyToPlay:"Gata de joc?",newGame:"Joc nou",drawCard:"Trage o carte",stay:"Stai",total:"Total",payout:"Câștig",result:"Rezultat",serverOnline:"Server online",serverUnavailable:"Server indisponibil",heroTitle:"Intră în lumea ELYZAR",heroDescription:"Experiența ta de joc începe aici.",authLoginSubtitle:"Autentifică-te în cont",authRegisterSubtitle:"Creează-ți contul",credentials:"Date de autentificare",emailLabel:"E-mail",emailPlaceholder:"Introdu e-mailul",usernameLabel:"Nume de utilizator",usernamePlaceholder:"Alege un nume de utilizator",passwordLabel:"Parolă",passwordPlaceholderLogin:"Introdu parola",passwordPlaceholderRegister:"Creează o parolă",demoDisclaimer:"Folosești credite virtuale. Fără bani reali.",playerArea:"Zona jucătorului",yourElyzarSpace:"Spațiul tău ELYZAR",creditsUpper:"CREDITE",demoBalanceDisclaimer:"Sold virtual demonstrativ",demoTag:"DEMO",slotsDescription:"Încearcă-ți norocul la sloturi",blackjackDescription:"Înfruntă dealerul la blackjack",rouletteDescription:"Pariază și învârte ruleta",playButton:"Joacă",backToGames:"Înapoi la jocuri",activity:"Activitate",historyLoading:"Se încarcă istoricul...",footerDevelopment:"Platformă în dezvoltare",footerDisclaimer:"Mod demonstrativ. Fără bani reali.",serverChecking:"Se verifică serverul...",slotIntro:"Introdu pariul și învârte rolele.",spinReels:"Învârte",slotServerNotice:"Jocul este procesat de server.",noWinThisTime:"De data aceasta nu ai câștigat.",rouletteIntro:"Alege pariul și învârte ruleta.",betType:"Tipul pariului",numberBet:"Număr",colorBet:"Culoare",parityBet:"Par sau impar",red:"Roșu",black:"Negru",even:"Par",odd:"Impar",makeChoice:"Selectează o opțiune",spinRoulette:"Învârte ruleta",rouletteInvalid:"Selectează un pariu valid.",noWin:"Fără câștig.",blackjackIntro:"Joacă împotriva dealerului.",yourCards:"Cărțile tale",dealerCards:"Cărțile dealerului",dealerTotal:"Total dealer",chooseHitOrStand:"Alege dacă tragi o carte sau stai.",cardReceived:"Carte primită",hitOrStandAgain:"Poți trage încă o carte sau poți sta.",gameInProgress:"Joc în desfășurare",outcomePrefix:"Rezultat:",sessionInvalid:"Sesiune invalidă.",authIncomplete:"Completează toate câmpurile obligatorii.",serverConnectionError:"Nu se poate conecta la server.",slotsInvalidResponse:"Răspuns invalid de la server.",rouletteInvalidResponse:"Răspuns invalid de la ruletă.",blackjackSessionMissing:"Sesiunea blackjack nu este disponibilă.",historyEmpty:"Nu există încă activitate de afișat.",historyLoadError:"Nu s-a putut încărca istoricul.",betLabel:"Pariu",historyBet:"Pariu",historyPayout:"Câștig"
@@ -943,7 +952,7 @@ tagline:"Ditt spelutrymme",demoBadge:"DEMOLÄGE",personalArea:"Personligt områd
 }
 
 });
-Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+mergeExtraTranslations({
   it: {
     heroEyebrow: "L'esperienza di gioco regale",
     heroWelcome: "Benvenuto su"
@@ -1013,31 +1022,6 @@ Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
     heroWelcome: "欢迎来到"
   },
   ja: {
-Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
-  it: { heroDescription: "Benvenuto alla nuova piattaforma di giochi online!" },
-  en: { heroDescription: "Welcome to the new online gaming platform!" },
-  sq: { heroDescription: "Mirë se vini në platformën e re të lojërave online!" },
-  de: { heroDescription: "Willkommen auf der neuen Online-Gaming-Plattform!" },
-  fr: { heroDescription: "Bienvenue sur la nouvelle plateforme de jeux en ligne !" },
-  es: { heroDescription: "¡Bienvenido a la nueva plataforma de juegos en línea!" },
-  pt: { heroDescription: "Bem-vindo à nova plataforma de jogos online!" },
-  nl: { heroDescription: "Welkom op het nieuwe online gamingplatform!" },
-  pl: { heroDescription: "Witamy na nowej platformie gier online!" },
-  ro: { heroDescription: "Bine ai venit pe noua platformă de jocuri online!" },
-  el: { heroDescription: "Καλώς ήρθατε στη νέα διαδικτυακή πλατφόρμα παιχνιδιών!" },
-  tr: { heroDescription: "Yeni çevrimiçi oyun platformuna hoş geldiniz!" },
-  ru: { heroDescription: "Добро пожаловать на новую игровую онлайн-платформу!" },
-  uk: { heroDescription: "Ласкаво просимо на нову онлайн-платформу ігор!" },
-  ar: { heroDescription: "مرحبًا بك في منصة الألعاب الجديدة عبر الإنترنت!" },
-  he: { heroDescription: "ברוכים הבאים לפלטפורמת המשחקים המקוונת החדשה!" },
-  zh: { heroDescription: "欢迎来到全新的在线游戏平台！" },
-  ja: { heroDescription: "新しいオンラインゲームプラットフォームへようこそ！" },
-  ko: { heroDescription: "새로운 온라인 게임 플랫폼에 오신 것을 환영합니다!" },
-  hi: { heroDescription: "नए ऑनलाइन गेमिंग प्लेटफ़ॉर्म में आपका स्वागत है!" },
-  bn: { heroDescription: "নতুন অনলাইন গেমিং প্ল্যাটফর্মে স্বাগতম!" },
-  id: { heroDescription: "Selamat datang di platform game online terbaru!" },
-  sv: { heroDescription: "Välkommen till den nya spelplattformen online!" }
-});
     heroEyebrow: "ロイヤルゲーム体験",
     heroWelcome: "ようこそ"
   },
@@ -1062,7 +1046,7 @@ Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
     heroWelcome: "Välkommen till"
   }
 });
-Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+mergeExtraTranslations({
   it: {
     heroEyebrow: "L'esperienza di gioco regale",
     heroWelcome: "Benvenuto su"
@@ -1157,7 +1141,7 @@ Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
   }
 });
 
-Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+mergeExtraTranslations({
   it: { heroDescription: "Benvenuto alla nuova piattaforma di giochi online!" },
   en: { heroDescription: "Welcome to the new online gaming platform!" },
   sq: { heroDescription: "Mirë se vini në platformën e re të lojërave online!" },
@@ -1183,7 +1167,7 @@ Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
   sv: { heroDescription: "Välkommen till den nya spelplattformen online!" }
 });
 
-Object.assign(window.ELYZAR_EXTRA_TRANSLATIONS, {
+mergeExtraTranslations({
   it: { authSubtitle: "Inserisci le tue credenziali per continuare." },
   en: { authSubtitle: "Enter your credentials to continue." },
   sq: { authSubtitle: "Vendosni kredencialet tuaja për të vazhduar." },
