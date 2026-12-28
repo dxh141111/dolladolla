@@ -27,7 +27,7 @@ const LANGUAGES = [
 {code:"sv",name:"Svenska",locale:"sv-SE"}
 ];
 
-const DEFAULT_LANGUAGE = "it";
+const DEFAULT_LANGUAGE = "en";
 const STORAGE_KEY = "elyzar_language";
 
 const RTL_LANGUAGES = ["ar","he"];
