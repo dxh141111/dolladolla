@@ -33,10 +33,18 @@ const STORAGE_KEY = "elyzar_language";
 const RTL_LANGUAGES = ["ar","he"];
 
 function getDictionaries() {
-return {
-...(window.ELYZAR_TRANSLATIONS || {}),
-...(window.ELYZAR_EXTRA_TRANSLATIONS || {})
-};
+const base = window.ELYZAR_TRANSLATIONS || {};
+const extra = window.ELYZAR_EXTRA_TRANSLATIONS || {};
+const dictionaries = {};
+
+LANGUAGES.forEach(({code}) => {
+  dictionaries[code] = {
+    ...(base[code] || {}),
+    ...(extra[code] || {})
+  };
+});
+
+return dictionaries;
 }
 
 function getLanguage() {
