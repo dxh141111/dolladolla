@@ -67,17 +67,6 @@ document.addEventListener("click",e=>{
   setMessage("gameMessage","Termina la mano prima di uscire.",true);
  }
 },true);
-
-// Avviso 18+
-let adult=false;try{adult=localStorage.getItem("elyzar_18")==="1"}catch{}
-if(adult)return;
-const gate=document.createElement("dialog");
-gate.style.cssText="max-width:320px;padding:24px;text-align:center;background:#111;color:#fff;border:1px solid #c5a65e;border-radius:12px";
-gate.innerHTML='<h2>18+</h2><p>Demo con crediti virtuali, senza soldi veri. Riservata ai maggiorenni.</p><button class="btn">HO ALMENO 18 ANNI</button>';
-gate.addEventListener("cancel",e=>e.preventDefault());
-gate.addEventListener("close",()=>{if(!adult)gate.showModal()});
-gate.querySelector("button").onclick=()=>{adult=true;try{localStorage.setItem("elyzar_18","1")}catch{}gate.close()};
-document.body.appendChild(gate);gate.showModal();
 })();
 </script>
 <style>
