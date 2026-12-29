@@ -9,7 +9,6 @@ window.ELYZAR_TRANSLATIONS = {
     password: "Password",
     confirmPassword: "Conferma password",
     forgotPassword: "Password dimenticata?",
-    welcome: "Benvenuto su Elyzar",
     dashboard: "Dashboard",
     home: "Home",
     games: "Giochi",
