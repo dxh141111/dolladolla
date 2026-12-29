@@ -477,6 +477,51 @@ if(!hero)return;
  d.innerHTML=h;hero.appendChild(d);
 });
 })();
+</script><style>
+#authView .logo-box{position:relative;z-index:5;display:flex;justify-content:center;margin:24px 0 30px}
+#authView .logo-box .hero-logo{margin:0}
+#authView .panel.auth{margin-left:22px;margin-right:22px;box-shadow:0 0 14px 5px #e0102bdd,0 0 26px 8px #e0102b77}
+/* dadi 3D arrotondati, senza angoli neri */
+.dice-background .cube-die{--m:30px;transform-style:preserve-3d!important;animation:cubeRotation 14s linear infinite!important}
+.dice-background .cube-die .cube-face{display:grid!important;border-radius:13px}
+.dice-background .cube-die .front{transform:translateZ(var(--m))!important}
+.dice-background .cube-die .back{transform:rotateY(180deg) translateZ(var(--m))!important}
+.dice-background .cube-die .right{transform:rotateY(90deg) translateZ(var(--m))!important}
+.dice-background .cube-die .left{transform:rotateY(-90deg) translateZ(var(--m))!important}
+.dice-background .cube-die .top{transform:rotateX(90deg) translateZ(var(--m))!important}
+.dice-background .cube-die .bottom{transform:rotateX(-90deg) translateZ(var(--m))!important}
+.cube-die .nucleo{position:absolute;inset:2px;border-radius:8px;background:#c9962f;backface-visibility:hidden}
+@media(max-width:600px){.dice-background .cube-die{--m:22.5px}}
+.logo-box .raggi{position:absolute;top:50%;left:50%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;z-index:-1;background:repeating-conic-gradient(#ffc83c55 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(#000 35%,transparent 70%);mask:radial-gradient(#000 35%,transparent 70%);animation:gira 18s linear infinite}
+.logo-box .gettone{position:absolute;width:28px;height:28px;border-radius:50%;border:4px dashed #fff;box-shadow:0 0 10px 3px #ff2038;animation:galleggia 2.5s ease-in-out infinite alternate}
+.logo-box .stella{position:absolute;color:#fff2b0;text-shadow:0 0 8px #ffb300;animation:lampo .8s infinite alternate}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dice-background .cube-die,.logo-box *{animation:none!important}}
+</style>
+<script>
+(()=>{
+document.querySelectorAll(".dice-background .cube-die").forEach(d=>{
+ ["","rotateY(180deg)","rotateY(90deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"].forEach(r=>{
+  const n=document.createElement("span");n.className="nucleo";
+  n.style.transform=r+" translateZ(calc(var(--m) - 3px))";d.prepend(n);
+ });
+});
+const logo=document.querySelector("#authView .hero-logo");
+if(!logo||logo.closest(".logo-box"))return;
+const box=document.createElement("div");box.className="logo-box";
+logo.before(box);box.appendChild(logo);
+let h='<div class="raggi"></div>';
+["l","r"].forEach((lato,k)=>{
+ let f="";
+ for(let n=0;n<9;n++)f+=`<i style="top:${4+n*11}%;animation-delay:${n*.15}s"></i>`;
+ ["♠","♥","7","♦","♣"].forEach((s,n)=>f+=`<b style="top:${3+n*19}%;animation-delay:${n*.4+k*.2}s">${s}</b>`);
+ h+=`<div class="fx ${lato}">${f}</div>`;
+ const p=k?"right":"left";
+ [["#c1121f",22],["#0b7a3b",68]].forEach(([c,t],n)=>h+=`<span class="gettone" style="${p}:36px;top:${t}%;background:${c};animation-delay:${n+k*.5}s"></span>`);
+ [5,45,90].forEach((t,n)=>h+=`<span class="stella" style="${p}:${44+n%2*12}px;top:${t}%;animation-delay:${n*.3+k*.4}s">✦</span>`);
+});
+box.insertAdjacentHTML("beforeend",h);
+})();
 </script>
 </body>
 </html>
