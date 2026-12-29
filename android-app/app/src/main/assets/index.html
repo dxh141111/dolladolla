@@ -9,3 +9,30 @@ margin:0 auto 18px;
 border-radius:18px;
 filter:drop-shadow(0 0 12px rgba(255,0,0,.75));}p{line-height:1.6;color:#bbb}.tag{color:#f5c542;font-size:12px;letter-spacing:2px}</style></head>
 <body><main class="panel"><div class="tag">ANDROID APP</div><img class="logo" src="elyzar-logo.jpeg" alt="Logo ELYZAR"><p>L'app Android è pronta come contenitore. Per mostrare il sito completo, configura l'indirizzo HTTPS del server nel progetto Android.</p><p>Modalità demo. Nessun deposito o prelievo reale.</p></main></body></html>
+<script>
+(()=>{
+// Esito blackjack leggibile
+const esiti={win:"Hai vinto",player_win:"Hai vinto",lose:"Hai perso",loss:"Hai perso",dealer_win:"Hai perso",push:"Pareggio",draw:"Pareggio",blackjack:"Blackjack!",bust:"Hai sballato",player_bust:"Hai sballato",dealer_bust:"Il banco sballa: hai vinto"};
+const originale=finishBlackjack;
+finishBlackjack=data=>{originale(data);if(esiti[data.outcome])$("blackjackResult").textContent=esiti[data.outcome]};
+
+// Niente uscita a mano aperta
+document.addEventListener("click",e=>{
+ if((blackjackSession||blackjackBusy)&&e.target.closest("#backGames,[data-game]")){
+  e.stopPropagation();e.preventDefault();
+  setMessage("gameMessage","Termina la mano prima di uscire.",true);
+ }
+},true);
+
+// Avviso 18+
+let adult=false;try{adult=localStorage.getItem("elyzar_18")==="1"}catch{}
+if(adult)return;
+const gate=document.createElement("dialog");
+gate.style.cssText="max-width:320px;padding:24px;text-align:center;background:#111;color:#fff;border:1px solid #c5a65e;border-radius:12px";
+gate.innerHTML='<h2>18+</h2><p>Demo con crediti virtuali, senza soldi veri. Riservata ai maggiorenni.</p><button class="btn">HO ALMENO 18 ANNI</button>';
+gate.addEventListener("cancel",e=>e.preventDefault());
+gate.addEventListener("close",()=>{if(!adult)gate.showModal()});
+gate.querySelector("button").onclick=()=>{adult=true;try{localStorage.setItem("elyzar_18","1")}catch{}gate.close()};
+document.body.appendChild(gate);gate.showModal();
+})();
+</script>
