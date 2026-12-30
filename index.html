@@ -1466,5 +1466,85 @@ const traduci=()=>{if(!sel||sel.value==="it")return;const w=document.createTreeW
 d.classList.add("notranslate");new MutationObserver(traduci).observe(d,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<style>
+#rv{margin:22px 0;padding:12px;border:3px solid #c5a65e;border-radius:18px;background:#120808;box-shadow:0 0 18px 4px #e0102b99;text-align:center;color:#fff}
+#rv canvas{display:block;width:100%;border-radius:14px}
+#rv button,#rv select{margin:8px 3px 0;padding:12px 14px;border:0;border-radius:10px;background:#c5a65e;color:#111;font-weight:bold}
+#rv .sp{background:#e0102b;color:#fff;font-size:20px}
+</style>
+<script>
+(()=>{
+const dash=document.getElementById("dashboard");
+if(!dash||document.getElementById("rv"))return;
+const box=document.createElement("div");box.id="rv";
+box.innerHTML='<h3>🎯 ELYZAR Tamburo</h3><canvas width="600" height="420"></canvas><p class="m">Scegli e carica il tamburo</p><select class="bet" aria-label="Puntata"><option>10</option><option>50</option><option>100</option></select><select class="col" aria-label="Colpi"><option value="1">1 colpo</option><option value="2">2 colpi</option><option value="3">3 colpi</option></select><br><button type="button" class="car">CARICA E GIRA</button><button type="button" class="sp" disabled>SPARA AL BERSAGLIO</button><button type="button" class="inc" disabled>INCASSA</button><p>Punti di allenamento: <b class="pt notranslate">1000</b> (senza valore)</p>';
+dash.appendChild(box);
+const q=s=>box.querySelector(s),c=box.querySelector("canvas"),x=c.getContext("2d"),car=q(".car"),sp=q(".sp"),inc=q(".inc");
+let punti=1000,camere=[],i=0,molt=1,puntata=10,attivo=false,occupato=false,ang=0,meta=0,rinculo=0,lampo=0,rosso=0,fori=[],parti=[],audio;
+const msg=t=>q(".m").textContent=t;
+function suono(f,d,v,tipo="square"){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.type=tipo;o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f/3,audio.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
+const tasti=()=>{car.disabled=attivo||occupato;sp.disabled=!attivo||occupato;inc.disabled=!attivo||occupato||molt===1;q(".bet").disabled=q(".col").disabled=attivo;inc.textContent=attivo&&molt>1?"INCASSA "+Math.floor(puntata*molt):"INCASSA"};
+car.onclick=()=>{
+ puntata=+q(".bet").value;if(punti<puntata)punti=1000;punti-=puntata;q(".pt").textContent=punti;
+ camere=[0,0,0,0,0,0];for(let n=+q(".col").value;n;){const k=Math.floor(Math.random()*6);if(!camere[k]){camere[k]=1;n--}}
+ i=0;molt=1;attivo=true;occupato=true;fori=[];rosso=0;meta=ang+Math.PI*8;msg("Il tamburo gira...");tasti();
+ for(let n=0;n<14;n++)setTimeout(()=>suono(900,.03,.08),n*n*7);
+ setTimeout(()=>{occupato=false;msg("Spara al bersaglio");tasti()},1500);
+};
+sp.onclick=()=>{
+ occupato=true;tasti();msg("...");suono(200,.08,.1);
+ setTimeout(()=>{
+  const piena=camere[i],liberi=6-i,veri=camere.slice(i).reduce((a,b)=>a+b);
+  i++;meta+=Math.PI/3;
+  if(piena){
+   attivo=false;lampo=1;rinculo=1;rosso=1;suono(160,.7,.5,"sawtooth");navigator.vibrate?.(250);
+   fori.push({x:505+Math.random()*30-15,y:170+Math.random()*30-15});
+   for(let n=0;n<60;n++)parti.push({x:500,y:170,vx:(Math.random()-.5)*14,vy:(Math.random()-.7)*12,v:50,c:n%2?"#c98b4b":"#ffd000"});
+   msg("💥 BANG! Puntata persa.");
+  }else{
+   molt=molt*liberi/(liberi-veri)*(molt===1?.96:1);suono(1400,.05,.2);
+   msg("Click! A vuoto. Ora x"+molt.toFixed(2));
+   if(6-i<=veri)incassa();
+  }
+  occupato=false;tasti();
+ },700);
+};
+function incassa(){
+ const v=Math.floor(puntata*molt);punti+=v;q(".pt").textContent=punti;attivo=false;msg("Incassati "+v+" punti!");
+ [523,659,784,1047].forEach((f,n)=>setTimeout(()=>suono(f,.3,.12,"triangle"),n*100));
+ for(let n=0;n<90;n++)parti.push({x:Math.random()*600,y:-Math.random()*150,vx:0,vy:3+Math.random()*4,v:110,c:"#ffd000"});
+ tasti();
+}
+inc.onclick=incassa;
+const tondo=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const poli=(f,...p)=>{x.fillStyle=f;x.beginPath();x.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)x.lineTo(p[k],p[k+1]);x.closePath();x.fill()};
+function disegna(){
+ requestAnimationFrame(disegna);
+ if(!box.offsetParent)return;
+ ang+=(meta-ang)*.08;rinculo*=.9;lampo*=.82;
+ x.save();if(lampo>.05)x.translate((Math.random()-.5)*20*lampo,(Math.random()-.5)*20*lampo);
+ const g=x.createRadialGradient(300,180,30,300,210,380);g.addColorStop(0,rosso?"#5a1010":"#3a2a1a");g.addColorStop(1,"#070505");x.fillStyle=g;x.fillRect(-20,-20,640,460);
+ [80,64,48,32,16].forEach((r,k)=>tondo(505,170,r,k%2?"#f4ead0":"#c1121f"));
+ fori.forEach(f=>{tondo(f.x,f.y,11,"#3a2410");tondo(f.x,f.y,6,"#000")});
+ x.save();x.translate(-rinculo*30,0);x.translate(200,200);x.rotate(-rinculo*.25);x.translate(-200,-200);
+ const m=x.createLinearGradient(0,140,0,215);m.addColorStop(0,"#eef1f6");m.addColorStop(.5,"#8b93a3");m.addColorStop(1,"#3b404b");
+ poli(m,195,145,385,148,385,185,195,190);poli("#2b2f38",370,148,385,138,385,148);
+ poli(m,85,150,200,145,210,215,115,225);poli("#555c6b",85,150,62,128,82,122,108,150);
+ poli("#6b3a17",90,205,150,218,115,340,55,325);poli("#8a5024",100,220,132,228,105,320,76,312);
+ x.strokeStyle="#8b93a3";x.lineWidth=7;x.beginPath();x.arc(180,228,27,0,3.14);x.stroke();
+ x.fillStyle="#ffd76a";x.font="900 17px Georgia";x.fillText("ELYZAR",260,172);x.restore();
+ if(lampo>.05){const r=90*lampo;x.globalAlpha=Math.min(1,lampo*2);poli("#ff9d00",385,166,385+r,166-r*.6,385+r*.7,166,385+r*1.3,166+r*.1,385+r*.8,166+r*.5);tondo(395,166,26*lampo,"#fff7c0");x.globalAlpha=1}
+ // tamburo ingrandito
+ tondo(300,335,70,"#555c6b");tondo(300,335,64,"#2b2f38");
+ for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3+i*Math.PI/3-ang,px=300+Math.cos(a)*42,py=335+Math.sin(a)*42;tondo(px,py,17,"#0a0a0a");
+  const vista=k<i||(!attivo&&camere.length&&i);if(vista)tondo(px,py,12,camere[k]?"#ffd000":"#3a3f4a")}
+ tondo(300,335,10,"#c5a65e");poli("#e0102b",290,252,310,252,300,268);
+ x.fillStyle="#fff";x.font="900 44px Arial";x.textAlign="left";if(attivo||molt>1)x.fillText("x"+molt.toFixed(2),20,60);x.textAlign="start";
+ parti=parti.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;x.fillStyle=p.c;x.fillRect(p.x,p.y,6,8);return --p.v>0});
+ x.restore();
+}
+disegna();
+})();
+</script>
 </body>
 </html>
