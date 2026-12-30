@@ -778,6 +778,7 @@ app.get("/api/games/history", authenticate, async (req, res) => {
 });
 require("./extra")(app, pool, authenticate, bcrypt, rateLimit);
 require("./follow")(app, pool, authenticate, rateLimit);
+require("./air")(app, pool, authenticate, rateLimit);
 // SERVER
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
