@@ -837,5 +837,23 @@ const viste={
 b.onclick=()=>{viste.menu();d.showModal()};
 })();
 </script>
+<div id="gtr" style="display:none"></div>
+<style>.skiptranslate iframe,#goog-gt-tt{display:none!important}body{top:0!important}</style>
+<script>
+(()=>{
+const sel=document.getElementById("language");
+if(!sel)return;
+const codice=l=>({he:"iw",zh:"zh-CN"}[l]||l);
+const scrivi=l=>{document.cookie="googtrans="+(l==="it"?";max-age=0":"/auto/"+codice(l))+";path=/"};
+const non=()=>document.querySelectorAll("#welcomeName,#balance,#s7 h2,#mSaldo,#mDlg .msg,.brand,#language,.cards").forEach(e=>e.classList.add("notranslate"));
+non();new MutationObserver(non).observe(document.body,{childList:true,subtree:true});
+sel.addEventListener("change",()=>{scrivi(sel.value);location.reload()});
+let lingua="en";try{lingua=localStorage.getItem("elyzar_language")||"en"}catch{}
+scrivi(lingua);
+if(lingua==="it")return;
+window.gtInit=()=>new google.translate.TranslateElement({pageLanguage:"auto",autoDisplay:false},"gtr");
+const s=document.createElement("script");s.src="https://translate.google.com/translate_a/element.js?cb=gtInit";document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
