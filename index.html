@@ -855,5 +855,35 @@ window.gtInit=()=>new google.translate.TranslateElement({pageLanguage:"auto",aut
 const s=document.createElement("script");s.src="https://translate.google.com/translate_a/element.js?cb=gtInit";document.body.appendChild(s);
 })();
 </script>
+<script>
+(()=>{
+const d=document.getElementById("mDlg"),sel=document.getElementById("language");
+if(!d||!sel)return;
+d.classList.add("notranslate");
+const memo={},fatti=new WeakMap();
+async function traduci(testo){
+ const l={he:"iw",zh:"zh-CN"}[sel.value]||sel.value,k=l+testo;
+ if(!memo[k])memo[k]=fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=it&tl="+l+"&dt=t&q="+encodeURIComponent(testo))
+  .then(r=>r.json()).then(j=>j[0].map(x=>x[0]).join("")).catch(()=>{delete memo[k];return testo});
+ return memo[k];
+}
+function passa(){
+ if(sel.value==="it")return;
+ const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);
+ let n;
+ while((n=w.nextNode())){
+  const nodo=n,originale=nodo.nodeValue;
+  if(!/\p{L}/u.test(originale)||fatti.get(nodo)===originale||nodo.parentElement.closest(".msg,#mSaldo"))continue;
+  fatti.set(nodo,originale);
+  traduci(originale).then(t=>{if(nodo.nodeValue===originale){fatti.set(nodo,t);nodo.nodeValue=t}});
+ }
+ d.querySelectorAll("[placeholder]").forEach(e=>{
+  if(e.dataset.tr)return;e.dataset.tr="1";
+  traduci(e.placeholder).then(t=>e.placeholder=t);
+ });
+}
+new MutationObserver(passa).observe(d,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 </body>
 </html>
