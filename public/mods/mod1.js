@@ -1,0 +1,1 @@
+stile("#wChip{border:2px solid #ffd76a}");
