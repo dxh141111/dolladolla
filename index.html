@@ -920,5 +920,87 @@ new MutationObserver(()=>{
 }).observe(d,{childList:true,subtree:true});
 })();
 </script>
+<style>
+#air{margin:22px 0;padding:12px;border:3px solid #c5a65e;border-radius:20px;background:#0b0b12;box-shadow:0 0 20px 5px #e0102b99;text-align:center;color:#fff}
+#air h2{margin:4px;font:900 30px Georgia,serif;color:#ffd76a;text-shadow:0 0 12px #e0102b}
+#air canvas{width:100%;border-radius:14px;display:block}
+#air input{width:40%;box-sizing:border-box;margin:8px 3px 0;padding:12px;border-radius:10px;border:1px solid #c5a65e;background:#111;color:#fff;font-size:16px}
+#air button{width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;background:#14a44d;color:#fff;font:900 22px Arial}
+#air button.via{background:#ff9800;animation:batti .5s infinite alternate}
+@keyframes batti{to{transform:scale(1.03);box-shadow:0 0 18px #ff9800}}
+#air .st span{display:inline-block;margin:6px 3px 0;padding:4px 8px;border-radius:12px;background:#222;font-size:13px}
+</style>
+<script>
+(()=>{
+const dash=document.getElementById("dashboard");
+if(!dash||document.getElementById("air"))return;
+const box=document.createElement("div");box.id="air";
+box.innerHTML='<h2>ELYZAR AIR ✈</h2><div class="st notranslate"></div><canvas width="600" height="400"></canvas><input type="number" class="bet" value="10" min="1" max="10000" aria-label="Puntata"><input type="number" class="auto" step="0.1" min="1.01" placeholder="Auto x" aria-label="Incasso automatico"><button type="button">DECOLLA</button><p class="m"></p><small>Crediti demo, senza valore. Se esplode prima dell’incasso perdi la puntata.</small>';
+dash.prepend(box);
+const q=s=>box.querySelector(s),c=q("canvas"),x=c.getContext("2d"),btn=q("button");
+const stelle=[...Array(70)].map(()=>({x:Math.random()*600,y:Math.random()*400,v:.3+Math.random()*2}));
+let fase="fermo",id=null,t0=0,m=1,finale=1,pezzi=[],poll,audio,motore,vinto=0;
+const msg=t=>q(".m").textContent=t;
+function suono(f,dur,tipo,vol){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.type=tipo;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur);return o}catch{}}
+const chiama=(p,b)=>api("/api/air/"+p,{method:"POST",body:JSON.stringify(b)});
+function fine(d){
+ clearInterval(poll);finale=d.m;
+ if(motore)try{motore.stop()}catch{}
+ const s=document.createElement("span");s.textContent=d.crash.toFixed(2)+"x";s.style.color=d.crash>=2?"#4ade80":"#f87171";q(".st").prepend(s);
+ while(q(".st").children.length>8)q(".st").lastChild.remove();
+ btn.className="";btn.textContent="DECOLLA";btn.disabled=false;
+ if(typeof updateBalance==="function")updateBalance(d.credits);
+ const px=posizione();
+ if(d.outcome==="win"){fase="vinto";vinto=d.payout;msg("Incassato "+d.payout+" a "+d.m.toFixed(2)+"x");[523,659,784,1047].forEach((f,i)=>setTimeout(()=>suono(f,.3,"triangle",.15),i*100));
+  pezzi=[...Array(80)].map(()=>({x:300,y:200,vx:(Math.random()-.5)*14,vy:-Math.random()*12,r:5+Math.random()*5,c:"#ffd000"}))}
+ else{fase="boom";msg("💥 Esploso a "+d.crash.toFixed(2)+"x");suono(70,1,"sawtooth",.4);navigator.vibrate&&navigator.vibrate(300);
+  pezzi=[...Array(120)].map(()=>({x:px.x,y:px.y,vx:(Math.random()-.5)*16,vy:(Math.random()-.5)*16,r:2+Math.random()*9,c:["#fff","#ffd000","#ff6a00","#e0102b","#555"][Math.random()*5|0]}))}
+}
+async function controlla(tipo){
+ const volo=id;
+ try{const d=await chiama(tipo,{id:volo});if(volo!==id||fase!=="volo")return;if(d.outcome!=="flying")fine(d)}
+ catch(e){if(fase==="volo"){msg(e.message||"Errore di rete");btn.disabled=false}}
+}
+btn.onclick=async()=>{
+ if(fase==="volo"){btn.disabled=true;return controlla("cashout")}
+ btn.disabled=true;msg("Decollo...");
+ try{
+  const d=await chiama("start",{bet:Number(q(".bet").value),auto:Number(q(".auto").value)});
+  id=d.id;fase="volo";t0=performance.now();pezzi=[];btn.disabled=false;btn.className="via";msg("");
+  if(typeof updateBalance==="function")updateBalance(d.credits);
+  motore=suono(90,30,"sawtooth",.04);
+  poll=setInterval(()=>controlla("status"),500);
+ }catch(e){msg(e.message||"Errore");btn.disabled=false}
+};
+function posizione(){const p=Math.min(1,1-Math.exp(-(m-1)*1.4));return{x:80+420*p,y:340-190*p+(p>=1?Math.sin(performance.now()/250)*12:0)}}
+function aereo(px){
+ x.save();x.translate(px.x,px.y);x.rotate(-.18+Math.sin(performance.now()/180)*.03);
+ const f=30+Math.random()*30;x.fillStyle="#ff8a00";x.beginPath();x.moveTo(-60,-8);x.lineTo(-60-f,0);x.lineTo(-60,8);x.fill();
+ x.fillStyle="#7a0b16";x.beginPath();x.moveTo(-10,0);x.lineTo(-40,42);x.lineTo(-18,42);x.lineTo(25,0);x.fill();
+ x.beginPath();x.moveTo(-50,-8);x.lineTo(-68,-40);x.lineTo(-50,-40);x.lineTo(-28,-8);x.fill();
+ const g=x.createLinearGradient(0,-18,0,18);g.addColorStop(0,"#ff5a6e");g.addColorStop(1,"#a30d22");x.fillStyle=g;
+ x.shadowColor="#ff2038";x.shadowBlur=18;x.beginPath();x.ellipse(0,0,68,17,0,0,7);x.fill();x.shadowBlur=0;
+ x.fillStyle="#ffd76a";x.font="900 15px Arial";x.textAlign="center";x.fillText("ELYZAR AIR",-4,5);
+ x.fillStyle="#bfefff";x.beginPath();x.arc(52,-4,5,0,7);x.fill();x.restore();
+}
+function disegna(){
+ requestAnimationFrame(disegna);
+ if(!box.offsetParent)return;
+ if(fase==="volo")m=Math.exp(.08*(performance.now()-t0)/1000);else if(fase!=="fermo")m=finale;else m=1;
+ const g=x.createLinearGradient(0,0,0,400);g.addColorStop(0,fase==="boom"?"#3a0508":"#07071c");g.addColorStop(1,m>3?"#4a1050":"#122447");x.fillStyle=g;x.fillRect(0,0,600,400);
+ stelle.forEach(s=>{if(fase==="volo"){s.x-=s.v*(1+Math.min(m,8));if(s.x<0)s.x=600}x.fillStyle="#fff";x.fillRect(s.x,s.y,fase==="volo"?s.v*4:2,2)});
+ const px=posizione();
+ if(fase==="volo"){x.beginPath();x.moveTo(40,370);x.quadraticCurveTo(px.x*.6,370,px.x-55,px.y+8);x.strokeStyle="#ff2038";x.lineWidth=5;x.stroke();x.lineTo(px.x-55,370);x.fillStyle="#e0102b33";x.fill()}
+ if(fase!=="boom")aereo(fase==="fermo"?{x:90,y:340}:px);
+ pezzi.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.r*=.98;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+ x.textAlign="center";x.font="900 74px Arial";x.shadowColor="#000";x.shadowBlur=10;x.fillStyle=fase==="boom"?"#ff5060":fase==="vinto"?"#4ade80":"#fff";x.fillText(m.toFixed(2)+"x",300,110);
+ if(fase==="volo"){btn.textContent="INCASSA "+Math.floor(Number(q(".bet").value)*m)}
+ if(fase==="vinto"){x.font="900 40px Arial";x.fillStyle="#ffd76a";x.fillText("+"+vinto,300,160)}
+ x.shadowBlur=0;
+}
+new MutationObserver(()=>q(".bet").disabled=q(".auto").disabled=btn.classList.contains("via")).observe(btn,{attributes:true});
+disegna();
+})();
+</script>
 </body>
 </html>
