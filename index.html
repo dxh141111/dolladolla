@@ -1228,5 +1228,118 @@ if(window.speechSynthesis){
 }
 })();
 </script>
+<style>
+*{-webkit-tap-highlight-color:transparent}
+button{transition:transform .1s,filter .1s}button:active{transform:scale(.95);filter:brightness(1.15)}
+#air .cp{display:flex;gap:5px;margin-top:8px}
+#air .cp button{margin:0;padding:9px 0;font-size:14px;background:#26263a}
+#sDlg{width:min(460px,94vw);max-height:85vh;border:2px solid #c5a65e;border-radius:16px;background:#0f0f0f;color:#fff;padding:14px}
+#sDlg::backdrop{background:#000c}
+</style>
+<script>
+(()=>{
+const el=i=>document.getElementById(i),dash=el("dashboard");
+// STORICO: ultime 3, poi tutto
+const riga=h=>{const n=Number(h.net_result)||0,d=new Date(h.created_at);
+ return `<div class="history-item"><div><strong>${escapeHtml(String(h.game).toUpperCase())}</strong><br><span class="muted">${escapeHtml(d.toLocaleDateString("it-IT",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}))}<br>ore ${escapeHtml(d.toLocaleTimeString("it-IT"))}<br>Puntata: ${formatCredits(h.bet)}</span></div><strong class="${n>0?"win":n<0?"loss":""}">${n>0?"+":""}${formatCredits(n)}</strong></div>`};
+const dlg=document.createElement("dialog");dlg.id="sDlg";document.body.appendChild(dlg);
+loadHistory=async()=>{
+ if(!token)return;const list=el("historyList");
+ try{
+  const h=(await api("/api/games/history")).history||[];
+  list.innerHTML=h.length?h.slice(0,3).map(riga).join("")+'<button type="button" class="btn">VEDI TUTTO</button>':'<p class="muted">Non hai ancora giocato.</p>';
+  const b=list.querySelector("button");
+  if(b)b.onclick=()=>{dlg.innerHTML='<button type="button" class="btn">← Chiudi</button><h2>Storico (ultime '+h.length+')</h2>'+h.map(riga).join("");dlg.querySelector("button").onclick=()=>dlg.close();dlg.showModal()};
+ }catch{list.innerHTML='<p class="error">Impossibile caricare lo storico.</p>'}
+};
+if(token)loadHistory();
+
+// ELYZAR AIR
+if(!dash)return;
+el("air")?.remove();
+const box=document.createElement("div");box.id="air";
+box.innerHTML='<h2>ELYZAR AIR ✈</h2><div class="st notranslate"></div><canvas width="600" height="420"></canvas><div class="cp p"></div><input type="number" class="bet" value="10" min="1" max="10000" aria-label="Puntata"><input type="number" class="auto" step="0.1" min="1.01" placeholder="Auto x" aria-label="Incasso automatico"><div class="cp a"></div><div class="cp o"></div><button type="button" class="go">DECOLLA</button><p class="m"></p><small>Crediti demo, senza valore. Se esplode prima dell’incasso perdi la puntata.</small>';
+dash.prepend(box);
+const q=s=>box.querySelector(s),c=q("canvas"),x=c.getContext("2d"),go=q(".go"),bet=q(".bet"),auto=q(".auto");
+let fase="fermo",id=null,t0=0,m=1,fin=1,poll,restano=0,muto=false,audio,pezzi=[],scorre=0,prima=0;
+const tasto=(dove,t,f)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>f(b);q(dove).appendChild(b)};
+[10,50,100,500].forEach(v=>tasto(".p",v,()=>bet.value=v));
+tasto(".p","½",()=>bet.value=Math.max(1,Math.floor(bet.value/2)));tasto(".p","×2",()=>bet.value=Math.min(10000,bet.value*2));
+[1.5,2,5,10].forEach(v=>tasto(".a","auto "+v+"x",()=>auto.value=v));tasto(".a","no",()=>auto.value="");
+tasto(".o","🔁 5 voli",b=>{restano=restano?0:5;b.textContent=restano?"⏹ Stop":"🔁 5 voli";if(restano&&fase!=="volo")parti()});
+tasto(".o","🔊",b=>{muto=!muto;b.textContent=muto?"🔇":"🔊"});
+function suono(f,d,v=.1,tipo="sawtooth"){if(muto)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.type=tipo;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
+const chiama=(p,b)=>api("/api/air/"+p,{method:"POST",body:JSON.stringify(b)});
+async function parti(){
+ if(fase==="volo")return;go.disabled=true;
+ try{
+  const d=await chiama("start",{bet:Number(bet.value),auto:Number(auto.value)});
+  id=d.id;fase="volo";t0=performance.now();pezzi=[];go.className="go via";q(".m").textContent="";updateBalance(d.credits);
+  poll=setInterval(()=>controlla("status"),500);
+ }catch(e){q(".m").textContent=e.message;restano=0;q(".o button").textContent="🔁 5 voli"}
+ go.disabled=false;
+}
+async function controlla(tipo){
+ const volo=id;
+ try{const d=await chiama(tipo,{id:volo});if(volo===id&&fase==="volo"&&d.outcome!=="flying")fine(d)}
+ catch(e){q(".m").textContent=e.message;go.disabled=false}
+}
+function fine(d){
+ clearInterval(poll);fin=d.m;const win=d.outcome==="win";fase=win?"vinto":"boom";
+ go.className="go";go.textContent="DECOLLA";go.disabled=false;updateBalance(d.credits);
+ const s=document.createElement("span");s.textContent=d.crash.toFixed(2)+"x";s.style.color=d.crash>=2?"#4ade80":"#f87171";q(".st").prepend(s);
+ while(q(".st").children.length>8)q(".st").lastChild.remove();
+ q(".m").textContent=win?`Incassato ${d.payout} a ${d.m.toFixed(2)}x`:`💥 Esploso a ${d.crash.toFixed(2)}x`;
+ const p=pos();pezzi=[...Array(110)].map(()=>({x:win?300:p.x,y:win?150:p.y,vx:(Math.random()-.5)*15,vy:(Math.random()-.7)*14,r:2+Math.random()*7,c:win?"#ffd000":["#fff","#ffd000","#ff6a00","#e0102b","#555"][Math.random()*5|0]}));
+ if(win)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>suono(f,.3,.12,"triangle"),i*100));else{suono(60,1.2,.4);navigator.vibrate?.(300)}
+ loadHistory();
+ if(restano&&--restano)setTimeout(parti,2500);else q(".o button").textContent="🔁 5 voli";
+}
+go.onclick=()=>{if(fase==="volo"){go.disabled=true;controlla("cashout")}else parti()};
+// quota: 0 sulla pista, 1 in cielo
+const quota=()=>Math.max(0,1-Math.exp(-(m-1.12)*1.3));
+const pos=()=>({x:110+280*Math.min(1,(m-1)*1.6),y:350-190*quota()+(quota()>.6?Math.sin(performance.now()/300)*6:0)});
+const rett=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)};
+const forma=(f,...p)=>{x.fillStyle=f;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.fill()};
+function aereo(p){
+ x.save();x.translate(p.x,p.y);x.rotate(m>1.12?-.22*Math.min(1,(m-1.12)*4):0);
+ if(quota()<.15){x.strokeStyle="#222";x.lineWidth=3;[-20,35].forEach(a=>{x.beginPath();x.moveTo(a,8);x.lineTo(a,22);x.stroke();x.fillStyle="#111";x.beginPath();x.arc(a,24,5,0,7);x.fill()})}
+ forma("#9aa3b5",-5,-6,-35,-34,-20,-34,22,-6);
+ forma("#c1121f",-58,-6,-80,-48,-64,-48,-34,-8);
+ x.fillStyle="#f4f6fb";x.beginPath();x.moveTo(-68,-6);x.lineTo(45,-13);x.quadraticCurveTo(82,-8,80,3);x.quadraticCurveTo(70,13,40,13);x.lineTo(-48,10);x.fill();
+ rett(-55,3,120,4,"#c1121f");
+ for(let a=-34;a<46;a+=10)rett(a,-7,5,6,"#2b4a7a");
+ forma("#2b4a7a",58,-9,72,-6,66,-1,56,-2);
+ forma("#c3cad8",-12,5,-44,38,-26,38,28,6);
+ x.fillStyle="#555e70";x.beginPath();x.ellipse(-6,22,15,7,0,0,7);x.fill();
+ if(fase==="volo")forma("#ff8a00",-21,17,-45-Math.random()*25,22,-21,27);
+ x.fillStyle="#c1121f";x.font="900 11px Arial";x.textAlign="center";x.fillText("ELYZAR AIR",6,-11+22);
+ x.restore();
+}
+function disegna(t){
+ if(!box.isConnected)return;requestAnimationFrame(disegna);
+ const dt=Math.min(.05,(t-prima)/1000||0);prima=t;
+ if(!box.offsetParent)return;
+ m=fase==="volo"?Math.exp(.08*(performance.now()-t0)/1000):fase==="fermo"?1:fin;
+ if(fase==="volo")scorre+=dt*(140+Math.min(m,8)*90);
+ const h=quota(),g=x.createLinearGradient(0,0,0,420);g.addColorStop(0,h>.7?"#050522":"#1b2a6b");g.addColorStop(1,"#f08a4b");rett(0,0,600,420,g);
+ x.fillStyle="#ffe9a0";x.beginPath();x.arc(500,70+h*60,26,0,7);x.fill();
+ for(let i=0;i<6;i++){const a=((i*137-scorre*.15)%720+720)%720-60,b=40+(i*53)%150+h*60;x.fillStyle="#ffffff55";[0,22,44].forEach((d,k)=>{x.beginPath();x.arc(a+d,b,k===1?22:15,0,7);x.fill()})}
+ const giu=h*150;
+ for(let i=0;i<16;i++){const a=((i*48-scorre*.25)%768+768)%768-60,alt=50+(i*61)%110;rett(a,340-alt+giu,40,alt,i%2?"#141a33":"#1d2545");for(let k=8;k<alt-6;k+=16)for(let j=6;j<34;j+=12)if((i+j+k)%3)rett(a+j,340-alt+k+giu,5,7,"#ffd76a")}
+ const torre=((520-scorre*.5)%1400+1400)%1400-100;rett(torre,250+giu,14,90,"#8890a8");rett(torre-12,232+giu,38,20,"#bfefff");rett(torre+5,218+giu,3,14,Math.sin(t/200)>0?"#f00":"#500");
+ rett(0,340+giu,600,80,"#1f5c2e");rett(0,356+giu,600,44,"#33363d");
+ for(let a=-(scorre%80);a<600;a+=80)rett(a,376+giu,40,4,"#fff");
+ for(let a=-(scorre%50);a<600;a+=50){rett(a,358+giu,5,4,"#ffd000");rett(a,394+giu,5,4,"#ffd000")}
+ const p=pos();
+ if(fase!=="boom")aereo(p);
+ pezzi.forEach(k=>{k.x+=k.vx;k.y+=k.vy;k.vy+=.3;x.fillStyle=k.c;x.beginPath();x.arc(k.x,k.y,k.r,0,7);x.fill()});
+ x.textAlign="center";x.font="900 70px Arial";x.fillStyle=fase==="boom"?"#ff5060":fase==="vinto"?"#4ade80":"#fff";x.fillText(m.toFixed(2)+"x",300,100);
+ x.font="bold 15px Arial";x.fillStyle="#fff";x.textAlign="left";x.fillText(`ALT ${Math.round(h*11000)} m`,12,22);x.textAlign="right";x.fillText(`${fase==="volo"?Math.round(Math.min(900,(m-1)*900)):0} km/h`,588,22);
+ if(fase==="volo"){go.textContent="INCASSA "+Math.floor(Number(bet.value)*m);if(Math.random()<dt*9)suono(75+m*8,.12,.03)}
+}
+requestAnimationFrame(disegna);
+})();
+</script>
 </body>
 </html>
