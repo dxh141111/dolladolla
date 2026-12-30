@@ -1100,5 +1100,133 @@ q(".voce").onclick=e=>{parla=!parla;e.target.textContent=parla?"🔊":"🔇";if(
 reset();di("Scegli un cavallo");requestAnimationFrame(disegna);
 })();
 </script>
+<style>
+body.attesa #authView{display:none!important}
+#gameContent .game-box{border:10px solid #5a3416;border-radius:28px;background:radial-gradient(#12804a,#063a22);box-shadow:inset 0 0 30px #000,0 0 18px #e0102b88}
+#playerCards,#dealerCards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:108px}
+#gameContent .cards .card{position:relative;width:70px;height:102px;margin:0;padding:0;box-sizing:border-box;border-radius:9px;border:1px solid #999;background:linear-gradient(135deg,#fff,#e8e4da);color:#111;box-shadow:3px 5px 10px #000a;display:grid;place-items:center;font:40px Georgia}
+#gameContent .cards .card.red{color:#c1121f}
+#gameContent .card b{position:absolute;top:4px;left:6px;font-size:15px;line-height:1;text-align:center}
+#gameContent .card b+b{top:auto;left:auto;right:6px;bottom:4px;transform:rotate(180deg)}
+#gameContent .cards .card.dorso{background:repeating-linear-gradient(45deg,#8d0f1e 0 6px,#c5142b 6px 12px);border:4px solid #ffd76a;color:#ffd76a}
+#rw{display:block;width:100%;max-width:340px;margin:auto}
+#rg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:10px 0}
+#rg button,#rx button{padding:9px 0;border:2px solid #fff3;border-radius:6px;color:#fff;font-weight:bold;background:#111}
+#rg button.sc,#rx button.sc{border-color:#ffd000;box-shadow:0 0 10px 3px #ffd000}
+#rx{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+</style>
+<script>
+(()=>{
+// niente lampo del login quando sei già dentro
+if(token){
+ document.body.classList.add("attesa");
+ const via=()=>document.body.classList.remove("attesa"),d=showDashboard,a=showAuth;
+ showDashboard=u=>{d(u);via()};showAuth=()=>{a();via()};
+ if(!document.getElementById("dashboard").classList.contains("hidden"))via();
+ setTimeout(via,8000);
+}
+// via Royal Slots
+let card=document.querySelector('[data-game="slots"]');
+while(card&&card.parentElement&&!card.parentElement.classList.contains("grid"))card=card.parentElement;
+if(card&&card.parentElement)card.style.display="none";
+
+// blackjack: carte vere
+cardHtml=c=>{
+ if(!c||c.hidden)return '<div class="card dorso">♛</div>';
+ const r=escapeHtml(c.rank??""),s=escapeHtml(c.suit??"");
+ return `<div class="card ${["♥","♦"].includes(c.suit)?"red":""}"><b>${r}<br>${s}</b>${s}<b>${r}<br>${s}</b></div>`;
+};
+
+// roulette europea
+const N=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const rossi=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const colore=n=>n===0?"#0a8f4a":rossi.includes(n)?"#c1121f":"#111";
+const P=Math.PI*2,A=P/37;
+let scelta={type:"color",selection:"red"},ruota=0,palla=-Math.PI/2,raggio=132,fine=null;
+function disegna(){
+ const c=document.getElementById("rw");if(!c)return;
+ const x=c.getContext("2d"),tondo=(r,f,px=170,py=170)=>{x.fillStyle=f;x.beginPath();x.arc(px,py,r,0,P);x.fill()};
+ x.clearRect(0,0,340,340);tondo(169,"#3b220e");tondo(152,"#c5a65e");tondo(146,"#2a1808");
+ x.textAlign="center";x.font="bold 11px Arial";
+ N.forEach((n,i)=>{const a=ruota+i*A;x.fillStyle=colore(n);x.beginPath();x.moveTo(170,170);x.arc(170,170,122,a-A/2,a+A/2);x.fill();x.strokeStyle="#c5a65e";x.stroke();
+  x.save();x.translate(170,170);x.rotate(a+P/4);x.fillStyle="#fff";x.fillText(n,0,-108);x.restore()});
+ const g=x.createRadialGradient(140,140,5,170,170,90);g.addColorStop(0,"#fff1b8");g.addColorStop(1,"#6b4a12");tondo(86,g);
+ for(let k=0;k<4;k++){const a=ruota+k*P/4;x.strokeStyle="#ffe9a0";x.lineWidth=6;x.beginPath();x.moveTo(170,170);x.lineTo(170+Math.cos(a)*62,170+Math.sin(a)*62);x.stroke();tondo(8,"#ffe9a0",170+Math.cos(a)*62,170+Math.sin(a)*62)}
+ x.lineWidth=1;tondo(20,"#c5a65e");
+ const bx=170+Math.cos(palla)*raggio,by=170+Math.sin(palla)*raggio;tondo(8,"#0007",bx+3,by+4);
+ const s=x.createRadialGradient(bx-3,by-3,1,bx,by,8);s.addColorStop(0,"#fff");s.addColorStop(1,"#999");tondo(7,s,bx,by);
+ if(fine!==null){x.fillStyle=colore(fine);tondo(34,colore(fine));x.fillStyle="#fff";x.font="900 34px Arial";x.fillText(fine,170,182)}
+}
+function gira(numero){
+ return new Promise(ok=>{
+  const i=N.indexOf(numero),r0=ruota,r1=r0+P*3,arrivo=r1+i*A,p0=palla;
+  const p1=p0-((p0-arrivo)%P+P)%P-P*6,t0=performance.now();let tic=0;
+  (function passo(t){
+   const u=Math.min(1,(t-t0)/6000),e=1-Math.pow(1-u,3);
+   ruota=r0+(r1-r0)*e;palla=p0+(p1-p0)*e;
+   raggio=u<.65?135:135-35*(u-.65)/.35+(u<1?Math.abs(Math.sin(u*60))*14*(1-u):0);
+   const k=Math.floor(palla/A);if(k!==tic&&u>.5){tic=k;navigator.vibrate&&navigator.vibrate(5)}
+   disegna();u<1&&document.getElementById("rw")?requestAnimationFrame(passo):ok();
+  })(t0);
+ });
+}
+renderRoulette=()=>{
+ gameShell("🎡 Roulette",`<div class="game-box"><canvas id="rw" width="340" height="340"></canvas><div class="game-result" id="rouletteMessage">Fate il vostro gioco</div><div id="rg"></div><div id="rx"></div>${betControl()}<button class="btn" id="rouletteBtn">LANCIA LA PALLINA</button></div>`);
+ const metti=(dove,testo,type,selection,bg)=>{const b=document.createElement("button");b.type="button";b.textContent=testo;b.style.background=bg;
+  const uguale=scelta.type===type&&scelta.selection===selection;if(uguale)b.className="sc";
+  b.onclick=()=>{scelta={type,selection};document.querySelectorAll("#rg button,#rx button").forEach(e=>e.classList.toggle("sc",e===b))};$(dove).appendChild(b)};
+ for(let n=0;n<37;n++)metti("rg",n,"number",n,colore(n));
+ metti("rx","Rosso","color","red","#c1121f");metti("rx","Nero","color","black","#111");metti("rx","Pari","parity","even","#0a5c33");metti("rx","Dispari","parity","odd","#0a5c33");
+ fine=null;disegna();$("rouletteBtn").onclick=playRoulette;
+};
+playRoulette=async()=>{
+ const b=$("rouletteBtn");if(b.disabled)return;b.disabled=true;
+ try{
+  const bet=readBet(),data=await api("/api/games/roulette",{method:"POST",body:JSON.stringify({bet,...scelta})});
+  fine=null;$("rouletteMessage").textContent="Niente va più!";
+  await gira(Number(data.number));fine=Number(data.number);disegna();
+  const m=$("rouletteMessage");if(m)m.textContent=data.won?`Hai vinto ${formatCredits(data.payout)} crediti!`:"Nessuna vincita";
+  if(data.won){const f=document.createElement("div");f.className="festa";f.innerHTML="<h2>"+data.payout+" 🏆</h2>"+Array.from({length:50},()=>`<i style="left:${Math.random()*100}%;animation-duration:${1.4+Math.random()}s"></i>`).join("");document.body.appendChild(f);setTimeout(()=>f.remove(),3000)}
+  if(data.credits!==undefined)updateBalance(data.credits);await loadHistory();
+ }catch(e){setMessage("gameMessage",e.message,true)}
+ b.disabled=false;
+};
+
+// traduzione di giochi, TV e voce
+const sel=document.getElementById("language"),memo={},fatto={},visti=new WeakMap();
+const lingua=()=>({he:"iw",zh:"zh-CN"}[sel.value]||sel.value);
+function traduci(s){
+ const l=lingua(),k=l+"|"+s;
+ return memo[k]||(memo[k]=fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=it&tl="+l+"&dt=t&q="+encodeURIComponent(s))
+  .then(r=>r.json()).then(j=>fatto[k]=j[0].map(v=>v[0]).join("")).catch(()=>s));
+}
+const radici=["tv","s7","air","extra","gameView"].map(i=>document.getElementById(i)).filter(Boolean);
+function passa(root){
+ if(sel.value==="it")return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){
+  const nodo=n,o=nodo.nodeValue;
+  if(!/\p{L}{2}/u.test(o)||visti.get(nodo)===o||nodo.parentElement.closest(".cards,h2"))continue;
+  visti.set(nodo,o);
+  traduci(o).then(t=>{if(nodo.nodeValue===o){visti.set(nodo,t);nodo.nodeValue=t}});
+ }
+}
+radici.forEach(r=>{r.classList.add("notranslate");new MutationObserver(()=>passa(r)).observe(r,{childList:true,subtree:true,characterData:true});passa(r)});
+const scrivi=CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText=function(s,...a){
+ if(sel.value!=="it"&&this.canvas.closest("#tv")&&/\p{L}{4}/u.test(s)){const k=lingua()+"|"+s;traduci(String(s));s=fatto[k]||s}
+ return scrivi.call(this,s,...a);
+};
+if(window.speechSynthesis){
+ const parla=speechSynthesis.speak.bind(speechSynthesis);let ultimo=0;
+ speechSynthesis.speak=u=>{
+  if(sel.value==="it")return parla(u);
+  const io=++ultimo;
+  traduci(u.text).then(t=>{if(io!==ultimo)return;const v=new SpeechSynthesisUtterance(t);v.lang=lingua();v.rate=1.1;
+   const voce=speechSynthesis.getVoices().find(z=>z.lang.toLowerCase().startsWith(sel.value));if(voce)v.voice=voce;parla(v)});
+ };
+}
+})();
+</script>
 </body>
 </html>
