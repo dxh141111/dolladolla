@@ -885,5 +885,40 @@ function passa(){
 new MutationObserver(passa).observe(d,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<style>#mDlg .riga{display:flex;align-items:center;gap:8px}#mDlg .riga span{flex:1;overflow-wrap:anywhere}#mDlg .riga button{width:auto}</style>
+<script>
+(()=>{
+const d=document.getElementById("mDlg");
+if(!d)return;
+let timer,giro=0;
+function apri(){
+ d.innerHTML='<button type="button" id="cMenu">← Menu</button><h2>🔍 Cerca utenti</h2><input id="cTesto" placeholder="Nome utente" maxlength="24"><p id="cMsg"></p><div id="cLista"></div>';
+ const msg=d.querySelector("#cMsg"),lista=d.querySelector("#cLista"),campo=d.querySelector("#cTesto");
+ d.querySelector("#cMenu").onclick=()=>{d.close();document.getElementById("mBtn").click()};
+ async function cerca(){
+  const io=++giro;
+  try{
+   const data=await api("/api/users?q="+encodeURIComponent(campo.value.trim()));
+   if(io!==giro)return;
+   lista.textContent="";msg.textContent=data.users.length?"":campo.value?"Nessun utente trovato.":"Non segui ancora nessuno.";
+   data.users.forEach(u=>{
+    const riga=document.createElement("div"),nome=document.createElement("span"),b=document.createElement("button");
+    riga.className="riga";nome.className="msg";nome.textContent=u.username;b.type="button";
+    const stato=()=>{b.textContent=u.following?"Seguito ✓":"Segui";b.className=u.following?"":"oro"};stato();
+    b.onclick=async()=>{b.disabled=true;try{await api("/api/follow",{method:"POST",body:JSON.stringify({username:u.username,follow:!u.following})});u.following=!u.following;stato()}catch(e){msg.textContent=e.message}b.disabled=false};
+    riga.append(nome,b);lista.appendChild(riga);
+   });
+  }catch(e){if(io===giro)msg.textContent=e.message||"Errore"}
+ }
+ campo.oninput=()=>{clearTimeout(timer);timer=setTimeout(cerca,400)};
+ cerca();
+}
+new MutationObserver(()=>{
+ const account=d.querySelector('[data-v=account]');
+ if(!account||d.querySelector("#mCerca")||document.getElementById("dashboard").classList.contains("hidden"))return;
+ const b=document.createElement("button");b.type="button";b.id="mCerca";b.textContent="🔍 Cerca utenti";b.onclick=apri;account.before(b);
+}).observe(d,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
