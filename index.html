@@ -542,5 +542,125 @@ body{overflow-x:hidden}
 </style>
 <style>#authView .hero-logo{aspect-ratio:1/1}</style>
 <script>addEventListener("load",()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("pronto"))))</script>
+<style>
+#extra{margin:22px 0;padding:16px;border:2px solid #c5a65e;border-radius:16px;background:#111;text-align:center;color:#fff}
+#extra button{margin:4px;padding:10px 14px;border:0;border-radius:10px;background:#c5a65e;color:#111;font-weight:bold}
+#extra canvas{display:block;margin:10px auto;max-width:100%;border-radius:14px;touch-action:none}
+#eGratta{display:grid;grid-template-columns:repeat(3,70px);gap:8px;justify-content:center;margin:10px}
+#eGratta button{height:70px;margin:0;font-size:30px}
+#eGratta{grid-template-columns:repeat(3,80px);perspective:700px}
+#eGratta button{height:108px;position:relative;background:none;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+#eGratta button.su{transform:rotateY(180deg)}
+#eGratta i,#eGratta em{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;border:3px solid #ffd76a;backface-visibility:hidden;font-style:normal;font-size:38px}
+#eGratta i{background:repeating-linear-gradient(45deg,#8d0f1e,#8d0f1e 6px,#c5142b 6px,#c5142b 12px);color:#ffd76a}
+#eGratta em{background:#fff;transform:rotateY(180deg)}
+#eGratta button.oro{animation:oro .5s 4 alternate}
+@keyframes oro{to{box-shadow:0 0 22px 8px #ffd000;border-radius:10px}}
+.eRuota{filter:drop-shadow(0 0 14px #ffb300);border:6px dotted #ffd76a;border-radius:50%}
+.eFreccia{font-size:34px;color:#ffd76a;margin-bottom:-18px;position:relative;z-index:2;text-shadow:0 0 10px #f00}
+#playerCards>*,#dealerCards>*{animation:gira3d .7s ease-out both}
+#playerCards>:nth-child(2),#dealerCards>:nth-child(2){animation-delay:.2s}
+@keyframes gira3d{from{transform:perspective(600px) translateY(-60px) rotateY(180deg);opacity:0}to{transform:none;opacity:1}}
+.festa{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;background:radial-gradient(#ffb30055,transparent 65%)}
+.festa h2{position:absolute;top:35%;width:100%;margin:0;text-align:center;font:900 46px Arial;color:#ffd76a;text-shadow:0 0 18px #e0102b,0 4px 0 #7a0b16;animation:scoppio .6s cubic-bezier(.2,2,.4,1) both}
+.festa i{position:absolute;top:-40px;width:26px;height:26px;border-radius:50%;background:radial-gradient(#fff3b0,#e0a100);border:2px solid #a87400;animation:pioggia linear both}
+@keyframes scoppio{from{transform:scale(0) rotate(-20deg)}}
+@keyframes pioggia{to{transform:translateY(110vh) rotateY(900deg)}}
+</style>
+<script>
+(()=>{
+const dash=document.getElementById("dashboard");
+if(!dash)return;
+const vecchio=document.getElementById("extra");if(vecchio)vecchio.remove();
+let audio;
+function festa(t){
+ const f=document.createElement("div");f.className="festa";f.innerHTML="<h2></h2>";f.firstChild.textContent=t;
+ for(let n=0;n<50;n++){const c=document.createElement("i");c.style.cssText=`left:${Math.random()*100}%;animation-duration:${1.4+Math.random()*1.4}s;animation-delay:${Math.random()*.7}s`;f.appendChild(c)}
+ document.body.appendChild(f);setTimeout(()=>f.remove(),3200);
+ try{audio=audio||new AudioContext();[523,659,784,1047].forEach((h,n)=>{const o=audio.createOscillator(),g=audio.createGain(),t0=audio.currentTime+n*.11;o.frequency.value=h;g.gain.setValueAtTime(.12,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.3);o.connect(g).connect(audio.destination);o.start(t0);o.stop(t0+.3)})}catch{}
+}
+const esito=document.getElementById("blackjackResult");
+const osserva=new MutationObserver(()=>{const e=document.getElementById("blackjackResult");if(e&&/^(Hai vinto|Blackjack)/.test(e.textContent)&&e.dataset.f!==e.textContent){e.dataset.f=e.textContent;festa("HAI VINTO!")}else if(e&&!/vinto|Blackjack/.test(e.textContent))delete e.dataset.f});
+osserva.observe(dash,{subtree:true,childList:true,characterData:true});
+const box=document.createElement("div");box.id="extra";
+box.innerHTML='<h3>Allenamento</h3><p>Punti: <b id="ePt">0</b> (senza valore, non toccano il saldo)</p><button type="button" data-x="gratta">Gratta e vinci</button><button type="button" data-x="ruota">Ruota</button><button type="button" data-x="biliardo">Biliardo</button><div id="eArea"></div><p id="eMsg"></p>';
+dash.appendChild(box);
+const q=s=>box.querySelector(s),area=q("#eArea");
+let punti=0,giro=0;
+const add=n=>{punti+=n;q("#ePt").textContent=punti};
+const msg=t=>q("#eMsg").textContent=t;
+const rnd=n=>Math.floor(Math.random()*n);
+const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;area.appendChild(c);return [c,c.getContext("2d")]};
+const bottone=(t,f)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;area.appendChild(b);return b};
+
+function gratta(){
+ const s=["🍒","⭐","💎"],carte=[...Array(9)].map(()=>s[rnd(3)]),g=document.createElement("div");
+ g.id="eGratta";area.appendChild(g);let n=0;
+ const scelte=[];
+ carte.forEach(v=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<i>★</i><em>${v}</em>`;
+  b.onclick=()=>{if(b.classList.contains("su")||n>=3)return;b.classList.add("su");scelte.push({v,b});n++;
+   if(n===3){const io=giro;setTimeout(()=>{if(io!==giro)return;
+    if(scelte.every(c=>c.v===v)){add(100);msg("Tris! +100 punti");scelte.forEach(c=>c.b.classList.add("oro"));festa("TRIS! +100")}else msg("Niente tris")},750)}};
+  g.appendChild(b)});
+ msg("Gratta 3 caselle");bottone("Nuova carta",()=>apri("gratta"));
+}
+
+function ruota(){
+ const val=[0,10,20,50,0,10,100,20],a=Math.PI*2/val.length,[c,x]=canvas(260,260);
+ const freccia=document.createElement("div");freccia.textContent="▼";freccia.className="eFreccia";c.className="eRuota";c.before(freccia);
+ val.forEach((v,i)=>{x.fillStyle=i%2?"#9b1020":"#161616";x.beginPath();x.moveTo(130,130);x.arc(130,130,128,i*a,(i+1)*a);x.fill();
+  x.save();x.translate(130,130);x.rotate((i+.5)*a);x.fillStyle="#ffd76a";x.font="bold 20px Arial";x.fillText(v,75,7);x.restore()});
+ let ang=0,fermo=true;c.style.transition="transform 4s cubic-bezier(.1,.7,.1,1)";
+ bottone("GIRA",()=>{if(!fermo)return;fermo=false;const i=rnd(val.length),io=giro;
+  const meta=270-(i+.5)*a*180/Math.PI;ang+=1800+((meta-ang)%360+360)%360;c.style.transform=`rotate(${ang}deg)`;msg("...");
+  setTimeout(()=>{if(io!==giro)return;fermo=true;add(val[i]);msg("+"+val[i]+" punti");if(val[i])festa(val[i]===100?"JACKPOT!":"+"+val[i])},4100)});
+}
+
+function biliardo(){
+ const [c,x]=canvas(300,480),R=10,io=giro,buche=[[16,16],[284,16],[10,240],[290,240],[16,464],[284,464]];
+ const col=["#e33","#fc0","#36f","#f70","#a3f","#222"];
+ const bianca={x:150,y:370,vx:0,vy:0,c:"#fff"};
+ let palle=[bianca],mira=null,tiri=0;
+ [[150,150],[139,130],[161,130],[128,110],[150,110],[172,110]].forEach((p,i)=>palle.push({x:p[0],y:p[1],vx:0,vy:0,c:col[i]}));
+ const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*300/r.width,y:(e.clientY-r.top)*480/r.height}};
+ const fermi=()=>palle.every(p=>!p.vx&&!p.vy);
+ c.onpointerdown=e=>{if(fermi()&&palle.length>1){mira=pos(e);c.setPointerCapture(e.pointerId)}};
+ c.onpointermove=e=>{if(mira)mira=pos(e)};
+ c.onpointercancel=()=>mira=null;
+ c.onpointerup=e=>{if(!mira)return;const p=pos(e);let dx=bianca.x-p.x,dy=bianca.y-p.y;const d=Math.hypot(dx,dy);mira=null;if(d<8)return;
+  const f=Math.min(d,150)*.09/d;bianca.vx=dx*f;bianca.vy=dy*f;tiri++};
+ function passo(){
+  palle.forEach(p=>{p.x+=p.vx/4;p.y+=p.vy/4;
+   if(p.x<R+8||p.x>292-R){p.vx*=-1;p.x=Math.max(R+8,Math.min(292-R,p.x))}
+   if(p.y<R+8||p.y>472-R){p.vy*=-1;p.y=Math.max(R+8,Math.min(472-R,p.y))}});
+  for(let i=0;i<palle.length;i++)for(let j=i+1;j<palle.length;j++){
+   const A=palle[i],B=palle[j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);
+   if(d&&d<R*2){const nx=dx/d,ny=dy/d,s=(R*2-d)/2,v=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;
+    A.x-=nx*s;A.y-=ny*s;B.x+=nx*s;B.y+=ny*s;
+    if(v>0){A.vx-=v*nx;A.vy-=v*ny;B.vx+=v*nx;B.vy+=v*ny}}}
+  palle=palle.filter(p=>{if(!buche.some(b=>Math.hypot(p.x-b[0],p.y-b[1])<19))return true;
+   if(p===bianca){p.x=150;p.y=370;p.vx=p.vy=0;msg("Bianca in buca");return true}
+   add(50);festa(palle.length===2?"CAMPIONE!":"IN BUCA!");msg(palle.length===2?"Tavolo pulito in "+tiri+" tiri!":"In buca! +50");return false});
+ }
+ function disegna(){
+  if(io!==giro)return;
+  for(let k=0;k<4;k++)passo();
+  palle.forEach(p=>{p.vx*=.985;p.vy*=.985;if(Math.hypot(p.vx,p.vy)<.06)p.vx=p.vy=0});
+  x.fillStyle="#5a3416";x.fillRect(0,0,300,480);x.fillStyle="#0b6b3a";x.fillRect(8,8,284,464);
+  const tondo=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+  buche.forEach(b=>tondo(b[0],b[1],15,"#000"));
+  palle.forEach(p=>{tondo(p.x+3,p.y+4,R,"#0006");const l=x.createRadialGradient(p.x-4,p.y-4,1,p.x,p.y,R);l.addColorStop(0,"#fff");l.addColorStop(.35,p.c);l.addColorStop(1,p===bianca?"#999":"#111");tondo(p.x,p.y,R,l)});
+  if(mira){x.strokeStyle="#fff";x.setLineDash([6,6]);x.beginPath();x.moveTo(bianca.x,bianca.y);x.lineTo(bianca.x*2-mira.x,bianca.y*2-mira.y);x.stroke();x.setLineDash([]);
+   const dx=mira.x-bianca.x,dy=mira.y-bianca.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,a=14+Math.min(d,150)*.4;
+   x.strokeStyle="#d9a066";x.lineWidth=5;x.beginPath();x.moveTo(bianca.x+ux*a,bianca.y+uy*a);x.lineTo(bianca.x+ux*(a+170),bianca.y+uy*(a+170));x.stroke();x.lineWidth=1}
+  requestAnimationFrame(disegna);
+ }
+ msg("Trascina indietro il dito e rilascia");disegna();bottone("Ricomincia",()=>apri("biliardo"));
+}
+const giochi={gratta,ruota,biliardo};
+function apri(n){giro++;area.innerHTML="";msg("");giochi[n]()}
+box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>apri(b.dataset.x));
+})();
+</script>
 </body>
 </html>
