@@ -776,7 +776,7 @@ app.get("/api/games/history", authenticate, async (req, res) => {
     res.status(500).json({ error: "Errore storico." });
   }
 });
-
+require("./extra")(app, pool, authenticate, bcrypt, rateLimit);
 // SERVER
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
