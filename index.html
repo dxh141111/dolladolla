@@ -1292,3 +1292,13 @@ function disegna(t){
  pezzi.forEach(k=>{k.x+=k.vx;k.y+=k.vy;k.vy+=.3;x.fillStyle=k.c;x.beginPath();x.arc(k.x,k.y,k.r,0,7);x.fill()});
  x.textAlign="center";x.font="900 70px Arial";x.fillStyle=fase==="boom"?"#ff5060":fase==="vinto"?"#4ade80":"#fff";x.fillText(m.toFixed(2)+"x",300,100);
  x.font="bold 15px Arial";x.fillSty
+<script>
+window.stile=css=>document.head.appendChild(document.createElement("style")).textContent=css;
+(function carica(n){
+  const s=document.createElement("script");
+  s.src="/mods/mod"+n+".js?v="+Date.now();
+  s.onload=()=>carica(n+1);
+  s.onerror=()=>s.remove();
+  document.body.appendChild(s);
+})(1);
+</script>
