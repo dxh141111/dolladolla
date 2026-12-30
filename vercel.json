@@ -14,6 +14,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "traduci.js",
+      "use": "@vercel/static"
+    },
+    {
       "src": "translations-data.js",
       "use": "@vercel/static"
     },
@@ -34,6 +38,10 @@
     {
       "src": "/i18n.js",
       "dest": "/i18n.js"
+    },
+    {
+      "src": "/traduci.js",
+      "dest": "/traduci.js"
     },
     {
       "src": "/translations-data.js",
