@@ -1002,5 +1002,103 @@ new MutationObserver(()=>q(".bet").disabled=q(".auto").disabled=btn.classList.co
 disegna();
 })();
 </script>
+<style>
+#tv{margin:34px 0 22px;padding:12px 10px 10px;border-radius:24px;background:linear-gradient(145deg,#6b4321,#2b1808);border:3px solid #c5a65e;box-shadow:0 0 22px 6px #e0102b88;color:#fff;text-align:center;position:relative}
+#tv:before,#tv:after{content:"";position:absolute;bottom:100%;left:50%;width:3px;height:30px;background:#c5a65e;transform-origin:bottom;transform:rotate(-35deg)}
+#tv:after{transform:rotate(35deg)}
+#tv .schermo{position:relative;border:6px solid #050505;border-radius:18px;overflow:hidden;background:#000}
+#tv canvas{display:block;width:100%}
+#tv .schermo:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#0003 3px 4px),linear-gradient(115deg,#fff2,transparent 35%)}
+#tv .nastro{overflow:hidden;white-space:nowrap;background:#c1121f;font:bold 13px Arial;padding:4px 0}
+#tv .nastro span{display:inline-block;padding-left:100%;animation:scorri 14s linear infinite}
+@keyframes scorri{to{transform:translateX(-100%)}}
+#tv .q{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#tv button,#tv select{padding:10px;border-radius:10px;border:2px solid #0000;background:#111;color:#fff;font-weight:bold}
+#tv .q button.sc{border-color:#ffd000;box-shadow:0 0 12px #ffd000}
+#tv .via,#tv select{margin-top:8px}
+#tv .via{background:#14a44d;font-size:18px;padding:12px 24px}
+</style>
+<script>
+(()=>{
+const dash=document.getElementById("dashboard");
+if(!dash||document.getElementById("tv"))return;
+const H=[["Fulmine","#e0102b",2.6],["Zeus","#1e6fff",3.4],["Regina","#a53ce0",4.5],["Tempesta","#0aa36b",6],["Elyzar","#ffb300",8],["Ombra","#777",14]];
+const box=document.createElement("div");box.id="tv";
+box.innerHTML='<div class="schermo"><canvas width="640" height="400"></canvas><div class="nastro"><span></span></div></div><div class="q notranslate"></div><select aria-label="Puntata"><option>10</option><option>50</option><option>100</option><option>500</option></select> <button type="button" class="via">PARTENZA</button> <button type="button" class="voce">🔊</button><p class="m">Scegli un cavallo</p><small>Punti di allenamento: <b class="pt notranslate">1000</b> · senza valore</small>';
+dash.prepend(box);
+const q=s=>box.querySelector(s),c=q("canvas"),x=c.getContext("2d");
+let punti=1000,scelto=null,fase="attesa",t=0,prima=0,cav=[],ordine=[],pezzi=[],cam=0,parla=true,audio,flash=0,puntata=10,testa=-1;
+const L=2400;
+const reset=()=>cav=H.map((h,i)=>({i,d:0,T:10+Math.random()*3,f:Math.random()*7}));
+const di=s=>{q(".m").textContent=s;q(".nastro span").textContent="● LIVE ELYZAR TV — "+s;if(parla&&fase!=="attesa"&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="it-IT";u.rate=1.2;speechSynthesis.speak(u)}};
+function beep(f,d,v=.1){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.type="square";o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
+H.forEach((h,i)=>{const b=document.createElement("button");b.type="button";b.style.background=h[1];b.textContent=`${i+1}. ${h[0]} · ${h[2]}x`;b.onclick=()=>{if(fase!=="attesa"&&fase!=="fine")return;scelto=i;[...q(".q").children].forEach((e,k)=>e.classList.toggle("sc",k===i));q(".m").textContent="Hai scelto "+h[0]};q(".q").appendChild(b)});
+// il vincitore si estrae in base alle quote
+function estrai(){const p=H.map(h=>1/h[2]);let r=Math.random()*p.reduce((a,b)=>a+b);return p.findIndex(v=>(r-=v)<0)}
+q(".via").onclick=()=>{
+ if(fase==="via"||fase==="gara")return;
+ if(scelto===null)return di("Prima scegli un cavallo");
+ puntata=+q("select").value;if(punti<puntata){punti=1000}
+ punti-=puntata;q(".pt").textContent=punti;reset();
+ const w=estrai(),min=Math.min(...cav.map(a=>a.T));cav[w].T=min-.08-Math.random()*.4;
+ ordine=[...cav].sort((a,b)=>a.T-b.T).map(a=>a.i);
+ fase="via";t=-3;pezzi=[];cam=0;testa=-1;di("Cavalli ai cancelli!");beep(440,.2);
+};
+function cavallo(px,py,h,fase_,corre){
+ x.save();x.translate(px,py+(corre?Math.sin(fase_*2)*3:0));
+ x.fillStyle="#0005";x.beginPath();x.ellipse(0,20,32,5,0,0,7);x.fill();
+ x.strokeStyle="#4a2a12";x.lineWidth=5;x.lineCap="round";
+ [-18,-10,14,22].forEach((z,k)=>{const a=corre?Math.sin(fase_+k*1.6)*.8:0;x.beginPath();x.moveTo(z,0);x.lineTo(z+Math.sin(a)*13,11);x.lineTo(z+Math.sin(a)*22,20-Math.max(0,a)*7);x.stroke()});
+ x.fillStyle="#7a4a22";x.beginPath();x.ellipse(0,-3,28,11,0,0,7);x.fill();
+ x.beginPath();x.moveTo(18,-8);x.lineTo(34,-27);x.lineTo(48,-19);x.lineTo(45,-13);x.lineTo(35,-18);x.lineTo(27,0);x.fill();
+ x.strokeStyle="#1d0f05";x.beginPath();x.moveTo(-27,-6);x.quadraticCurveTo(-44,-14,-48,corre?Math.sin(fase_)*6:8);x.stroke();
+ x.beginPath();x.moveTo(33,-27);x.lineTo(19,-9);x.stroke();
+ x.fillStyle=H[h][1];x.beginPath();x.ellipse(4,-19,9,11,.6,0,7);x.fill();x.fillRect(-9,-12,16,10);
+ x.fillStyle="#f1c9a0";x.beginPath();x.arc(13,-30,6,0,7);x.fill();x.fillStyle=H[h][1];x.beginPath();x.arc(13,-32,6,3.14,0);x.fill();
+ x.fillStyle="#fff";x.font="bold 10px Arial";x.textAlign="center";x.fillText(h+1,-1,-4);x.restore();
+}
+function arriva(){
+ fase="fine";const w=ordine[0];flash=1;
+ if(w===scelto){const v=Math.round(puntata*H[w][2]);punti+=v;q(".pt").textContent=punti;di(`Vince ${H[w][0]}! Hai vinto ${v} punti!`);
+  pezzi=[...Array(150)].map(()=>({x:Math.random()*640,y:-Math.random()*300,v:2+Math.random()*4,c:`hsl(${Math.random()*360},95%,60%)`}));
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*120));navigator.vibrate&&navigator.vibrate([100,60,100])}
+ else{di(`Vince ${H[w][0]}! Peccato.`);beep(150,.6)}
+}
+function disegna(ora){
+ requestAnimationFrame(disegna);
+ let dt=Math.min(.05,(ora-prima)/1000||0);prima=ora;
+ if(!box.offsetParent)return;
+ const primo=Math.max(...cav.map(a=>a.d));
+ const lento=fase==="gara"&&primo>.91;
+ if(fase==="via"){const a=Math.ceil(-t);t+=dt;if(t>=0){fase="gara";t=0;di("Partiti!");beep(880,.4)}else if(Math.ceil(-t)<a)beep(440,.15)}
+ else if(fase==="gara"){t+=dt*(lento?.35:1);
+  cav.forEach(a=>{const u=Math.min(1,t/a.T);a.d=u+.05*Math.sin(Math.PI*u)*Math.sin(u*11+a.f)});
+  const capo=cav.reduce((a,b)=>b.d>a.d?b:a);
+  if(capo.i!==testa&&capo.d>.15&&capo.d<.9){testa=capo.i;di(H[testa][0]+" passa in testa!")}
+  if(Math.random()<dt*12)beep(70+Math.random()*40,.05,.05);
+  if(cav[ordine[0]].d>=1)arriva()}
+ const meta=Math.max(0,Math.min(L-420,Math.max(...cav.map(a=>a.d))*L-330));cam+=(meta-cam)*.15;
+ x.fillStyle="#1b2a6b";x.fillRect(0,0,640,90);
+ for(let i=0;i<260;i++){const px=((i*37-cam*.35)%660+660)%660-10;x.fillStyle=`hsl(${i*47%360},70%,60%)`;x.fillRect(px,45+(i%5)*11+(fase==="gara"?Math.sin(ora/90+i)*3:0),6,8)}
+ for(let i=0;i<5;i++){const px=((i*170-cam*.35)%850+850)%850-60;x.fillStyle="#fff8";x.beginPath();x.arc(px,20,8+Math.random()*3,0,7);x.fill()}
+ x.fillStyle="#2f8f3a";x.fillRect(0,100,640,300);x.fillStyle="#b9824a";x.fillRect(0,112,640,276);
+ x.fillStyle="#fff";for(let px=-(cam%60);px<640;px+=60){x.fillRect(px,103,5,14);x.fillRect(px,384,5,14)}x.fillRect(0,103,640,4);
+ const fx=80+L-cam;for(let i=0;i<23;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?"#000":"#fff";x.fillRect(fx+j*12,112+i*12,12,12)}
+ cav.forEach((a,k)=>{const px=80+a.d*L-cam-45,py=142+k*45;
+  if(fase==="gara")for(let i=0;i<4;i++){x.fillStyle="#e8c49055";x.beginPath();x.arc(px-30-Math.random()*40,py+18-Math.random()*8,3+Math.random()*6,0,7);x.fill()}
+  cavallo(px,py,a.i,ora/55+a.f,fase==="gara");
+  if(a.i===scelto){x.fillStyle="#ffd000";x.font="16px Arial";x.fillText("▼",px+10,py-40)}});
+ [...cav].sort((a,b)=>b.d-a.d).slice(0,3).forEach((a,k)=>{x.fillStyle="#000b";x.fillRect(8,6+k*22,150,20);x.fillStyle=H[a.i][1];x.fillRect(10,8+k*22,16,16);x.fillStyle="#fff";x.font="bold 13px Arial";x.textAlign="left";x.fillText(`${k+1}° ${H[a.i][0]}`,32,21+k*22)});
+ x.textAlign="center";
+ if(fase==="via"){x.font="900 110px Arial";x.fillStyle="#ffd000";x.fillText(Math.ceil(-t),320,250)}
+ if(lento){x.font="900 30px Arial";x.fillStyle="#fff";x.fillText("● FOTOFINISH — RALLENTY",420,40);x.fillStyle="#000";x.fillRect(0,0,640,4);x.fillRect(0,396,640,4)}
+ if(fase==="fine"){x.fillStyle="#000a";x.fillRect(120,150,400,110);x.fillStyle="#ffd000";x.font="900 36px Arial";x.fillText("🏆 "+H[ordine[0]][0],320,200);x.font="16px Arial";x.fillStyle="#fff";x.fillText(`2° ${H[ordine[1]][0]} · 3° ${H[ordine[2]][0]}`,320,238)}
+ pezzi.forEach(p=>{p.y+=p.v;x.fillStyle=p.c;x.fillRect(p.x+Math.sin(p.y/20)*8,p.y,7,11)});
+ if(flash>0){x.fillStyle=`rgba(255,255,255,${flash})`;x.fillRect(0,0,640,400);flash-=dt*2}
+}
+q(".voce").onclick=e=>{parla=!parla;e.target.textContent=parla?"🔊":"🔇";if(!parla&&window.speechSynthesis)speechSynthesis.cancel()};
+reset();di("Scegli un cavallo");requestAnimationFrame(disegna);
+})();
+</script>
 </body>
 </html>
