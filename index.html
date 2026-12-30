@@ -1341,5 +1341,130 @@ function disegna(t){
 requestAnimationFrame(disegna);
 })();
 </script>
+<style>
+#bil{margin:22px 0;padding:12px;border:3px solid #c5a65e;border-radius:18px;background:#111;text-align:center;color:#fff}
+#bil canvas{display:block;margin:8px auto;border-radius:12px}
+#bDlg{width:100vw;height:100%;max-width:100vw;max-height:100%;margin:0;padding:8px;box-sizing:border-box;border:0;background:#090909;color:#fff;text-align:center}
+#bDlg canvas{display:block;margin:6px auto;max-width:100%;max-height:72vh;border-radius:14px;touch-action:none;box-shadow:0 0 22px 5px #e0102b88}
+#bil button,#bDlg button{margin:3px;padding:10px 12px;border:0;border-radius:10px;background:#c5a65e;color:#111;font-weight:bold}
+</style>
+<script>
+(()=>{
+const dash=document.getElementById("dashboard");
+if(!dash||document.getElementById("bil"))return;
+document.querySelector('#extra [data-x="biliardo"]')?.remove();
+const W=300,H=540,R=8,B=[[18,18],[282,18],[14,270],[286,270],[18,522],[282,522]];
+const COL=["#fff","#f4c20d","#1e5bd8","#d8232a","#6b2fa0","#ef7d00","#15803d","#7f1d1d","#111"];
+const sez=document.createElement("div");sez.id="bil";sez.innerHTML='<h3>🎱 ELYZAR Biliardo</h3><canvas width="300" height="540" style="width:130px"></canvas><button type="button">GIOCA</button>';dash.appendChild(sez);
+const d=document.createElement("dialog");d.id="bDlg";document.body.appendChild(d);
+d.innerHTML='<div><button type="button" data-m="0">Passatempo</button><button type="button" data-m="1">Robot facile</button><button type="button" data-m="2">Medio</button><button type="button" data-m="3">Difficile</button><button type="button" class="x">✕ Esci</button></div><p class="st"></p><canvas width="300" height="540"></canvas><small>Trascina indietro e rilascia per tirare</small>';
+const c=d.querySelector("canvas"),x=c.getContext("2d"),mini=sez.querySelector("canvas").getContext("2d");
+let p,modo=0,turno,gruppi,moto,mira,mano,finito,prima,sponda,imbucate,apertura,tiri,fx=[],audio,timer,giro=0;
+const stato=s=>d.querySelector(".st").textContent=s;
+const clic=(f,v)=>{try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=Math.min(.2,v);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.07);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.07)}catch{}};
+const palla=(n,px,py)=>({n,x:px,y:py,vx:0,vy:0});
+function nuova(){
+ giro++;clearTimeout(timer);const ord=[1,9,2,10,8,3,11,4,12,5,13,6,14,15,7];let k=0;
+ p=[palla(0,150,420)];
+ for(let r=0;r<5;r++)for(let i=0;i<=r;i++)p.push(palla(ord[k++],150-r*8.1+i*16.2,170-r*14.1));
+ turno=0;gruppi=[null,null];moto=finito=mano=false;mira=null;apertura=true;tiri=0;fx=[];
+ stato(modo?"Spacca tu":"Passatempo: imbuca tutto");
+}
+const tipo=n=>n===8?"nera":n<8?"piene":"rigate";
+const rimaste=g=>p.filter(b=>b.n&&tipo(b.n)===g).length;
+const legali=()=>{if(!modo)return p.filter(b=>b.n);const g=gruppi[turno];if(!g)return p.filter(b=>b.n&&b.n!==8);return p.filter(b=>b.n&&(rimaste(g)?tipo(b.n)===g:b.n===8))};
+function tira(vx,vy){
+ const bersagli=legali().map(b=>b.n);
+ p[0].vx=vx;p[0].vy=vy;moto={bersagli};prima=null;sponda=false;imbucate=[];tiri++;clic(180,.2);
+}
+function chi(){return turno?"Robot":"Tu"}
+function fine(txt){finito=true;stato(txt+" Scegli una modalità per rigiocare.");[523,659,784].forEach((f,i)=>setTimeout(()=>clic(f,.2),i*130));
+ for(let i=0;i<150;i++)fx.push({x:150,y:250,vx:(Math.random()-.5)*9,vy:(Math.random()-.7)*9,v:90,c:`hsl(${Math.random()*360},95%,60%)`})}
+function giudica(){
+ const {bersagli}=moto;moto=false;
+ let bianca=!p.some(b=>!b.n);if(bianca)p.unshift(palla(0,150,420));
+ const nera=imbucate.includes(8),fallo=bianca||prima===null||!bersagli.includes(prima)||(!sponda&&!imbucate.length);
+ if(!modo){mano=bianca;if(p.length===1)fine("Tavolo pulito in "+tiri+" tiri!");else stato("Tiri: "+tiri);return}
+ if(nera){
+  if(apertura){p.push(palla(8,150,142))}
+  else{const vinceTurno=!fallo&&bersagli.includes(8);return fine((vinceTurno?turno:1-turno)?"Vince il robot.":"Hai vinto!")}
+ }
+ const prese=imbucate.filter(n=>n!==8);
+ if(!fallo&&!apertura&&!gruppi[turno]&&prese.length){gruppi[turno]=tipo(prese[0]);gruppi[1-turno]=gruppi[turno]==="piene"?"rigate":"piene"}
+ const continua=!fallo&&prese.some(n=>apertura||!gruppi[turno]||tipo(n)===gruppi[turno]);
+ apertura=false;if(!continua)turno=1-turno;mano=fallo;
+ stato((fallo?"Fallo! Bianca in mano. ":"")+"Turno: "+chi()+(gruppi[turno]?" ("+gruppi[turno]+")":""));
+ if(turno){const io=giro;timer=setTimeout(()=>io===giro&&d.open&&robot(),900)}
+}
+const libero=(a,b,salta)=>p.every(o=>{if(salta.includes(o))return true;const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a.x+dx*t-o.x,a.y+dy*t-o.y)>=R*1.9});
+function robot(){
+ let meglio=null;const w=p[0];
+ for(const b of legali())for(const [hx,hy] of B){
+  const dp=Math.hypot(hx-b.x,hy-b.y),ux=(hx-b.x)/dp,uy=(hy-b.y)/dp,g={x:b.x-ux*R*2,y:b.y-uy*R*2};
+  if(g.x<R+10||g.x>W-R-10||g.y<R+10||g.y>H-R-10||!libero(b,{x:hx,y:hy},[b,w]))continue;
+  const da=mano?{x:g.x-ux*60,y:g.y-uy*60}:w,dw=Math.hypot(g.x-da.x,g.y-da.y),cos=((g.x-da.x)*ux+(g.y-da.y)*uy)/(dw||1);
+  if(cos<.25||da.x<R+10||da.x>W-R-10||da.y<R+10||da.y>H-R-10||!libero(da,g,[b,w])||(mano&&!libero(da,da,[w])))continue;
+  const voto=cos*cos/(dw+dp+80);if(!meglio||voto>meglio.voto)meglio={voto,g,da,dist:dw+dp/cos};
+ }
+ if(!meglio){const b=legali().sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y))[0];meglio={g:b,da:w,dist:350}}
+ if(mano){w.x=meglio.da.x;w.y=meglio.da.y;mano=false}
+ const err=[0,.07,.025,.004][modo],a=Math.atan2(meglio.g.y-w.y,meglio.g.x-w.x)+(Math.random()+Math.random()-1)*err*2;
+ const v=apertura?13:Math.min(13,2.5+meglio.dist*.017);
+ tira(Math.cos(a)*v,Math.sin(a)*v);
+}
+function fisica(){
+ for(let s=0;s<8;s++){
+  for(const b of p){b.x+=b.vx/8;b.y+=b.vy/8;
+   if(B.some(h=>Math.hypot(b.x-h[0],b.y-h[1])<30))continue;
+   if(b.x<R+10&&b.vx<0||b.x>W-R-10&&b.vx>0){b.vx*=-.85;if(prima!==null)sponda=true}
+   if(b.y<R+10&&b.vy<0||b.y>H-R-10&&b.vy>0){b.vy*=-.85;if(prima!==null)sponda=true}}
+  for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const a=p[i],b=p[j],dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy);
+   if(q&&q<R*2){const nx=dx/q,ny=dy/q,o=(R*2-q)/2,v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
+    if(v>0){const k=v*.97;a.vx-=k*nx;a.vy-=k*ny;b.vx+=k*nx;b.vy+=k*ny;if(!a.n&&prima===null)prima=b.n;if(v>.5)clic(900,v/40)}}}
+  p=p.filter(b=>{const h=B.find(h=>Math.hypot(b.x-h[0],b.y-h[1])<15||Math.hypot(b.x-h[0],b.y-h[1])<30&&(b.x<5||b.x>W-5||b.y<5||b.y>H-5));
+   if(!h)return true;imbucate.push(b.n);clic(110,.2);for(let i=0;i<25;i++)fx.push({x:h[0],y:h[1],vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,v:30,c:"#ffd76a"});return false});
+ }
+ p.forEach(b=>{const v=Math.hypot(b.vx,b.vy),n=Math.max(0,v*.988-.008);b.vx*=v?n/v:0;b.vy*=v?n/v:0});
+ if(p.every(b=>!b.vx&&!b.vy))giudica();
+}
+function disegna(x){
+ const t=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ x.fillStyle="#4a2810";x.fillRect(0,0,W,H);const g=x.createRadialGradient(150,270,30,150,270,320);g.addColorStop(0,"#14915a");g.addColorStop(1,"#075233");x.fillStyle=g;x.fillRect(10,10,W-20,H-20);
+ B.forEach(h=>{t(h[0],h[1],15,"#c5a65e");t(h[0],h[1],12.5,"#000")});
+ p.forEach(b=>{t(b.x+3,b.y+4,R,"#0006");const col=b.n>8?COL[b.n-8]:COL[b.n];t(b.x,b.y,R,b.n>8?"#fff":col);
+  if(b.n>8){x.save();x.beginPath();x.arc(b.x,b.y,R,0,7);x.clip();x.fillStyle=col;x.fillRect(b.x-R,b.y-4,R*2,8);x.restore()}
+  if(b.n){t(b.x,b.y,4,"#fff");x.fillStyle="#000";x.font="bold 6px Arial";x.textAlign="center";x.fillText(b.n,b.x,b.y+2)}
+  t(b.x-3,b.y-3,2,"#fffa")});
+}
+function ciclo(){
+ if(!d.open)return;requestAnimationFrame(ciclo);
+ if(moto)fisica();
+ disegna(x);
+ const w=p.find(b=>!b.n);
+ if(mira&&w){const dx=w.x-mira.x,dy=w.y-mira.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,f=Math.min(l,150);
+  x.strokeStyle="#fff9";x.setLineDash([5,5]);x.beginPath();x.moveTo(w.x,w.y);x.lineTo(w.x+ux*220,w.y+uy*220);x.stroke();x.setLineDash([]);
+  x.strokeStyle="#d9a066";x.lineWidth=5;x.beginPath();x.moveTo(w.x-ux*(12+f*.4),w.y-uy*(12+f*.4));x.lineTo(w.x-ux*(190+f*.4),w.y-uy*(190+f*.4));x.stroke();x.lineWidth=1;
+  x.fillStyle=`hsl(${120-f*.8},90%,50%)`;x.fillRect(14,H-6,f*1.8,4)}
+ fx=fx.filter(k=>{k.x+=k.vx;k.y+=k.vy;k.v--;x.fillStyle=k.c;x.fillRect(k.x,k.y,4,4);return k.v>0});
+}
+const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+const mio=()=>!moto&&!finito&&!(modo&&turno);
+c.onpointerdown=e=>{if(!mio())return;const q=pos(e);
+ if(mano){const w=p[0];if(q.x>R+10&&q.x<W-R-10&&q.y>R+10&&q.y<H-R-10&&libero(q,q,[w])){w.x=q.x;w.y=q.y;mano=false;stato("Ora tira")}return}
+ mira=q;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(mira)mira=pos(e)};c.onpointercancel=()=>mira=null;
+c.onpointerup=e=>{if(!mira||!mio())return;const q=pos(e),dx=p[0].x-q.x,dy=p[0].y-q.y,l=Math.hypot(dx,dy);mira=null;if(l<8)return;const v=Math.min(l,150)*.087/l;tira(dx*v,dy*v)};
+d.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{modo=+b.dataset.m;nuova()});
+d.querySelector(".x").onclick=()=>{clearTimeout(timer);d.close()};
+sez.querySelector("button").onclick=()=>{d.showModal();nuova();ciclo()};
+nuova();disegna(mini);
+// traduzione della finestra
+const sel=document.getElementById("language"),visti=new WeakMap();
+const traduci=()=>{if(!sel||sel.value==="it")return;const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){const nodo=n,o=nodo.nodeValue;if(!/\p{L}{2}/u.test(o)||visti.get(nodo)===o)continue;visti.set(nodo,o);
+  fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=it&tl="+({he:"iw",zh:"zh-CN"}[sel.value]||sel.value)+"&dt=t&q="+encodeURIComponent(o)).then(r=>r.json()).then(j=>{if(nodo.nodeValue===o){const s=j[0].map(v=>v[0]).join("");visti.set(nodo,s);nodo.nodeValue=s}}).catch(()=>{})}};
+d.classList.add("notranslate");new MutationObserver(traduci).observe(d,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 </body>
 </html>
