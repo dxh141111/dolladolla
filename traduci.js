@@ -38,7 +38,22 @@ const G={
 "Stai":["Stand","Qëndro"],
 "Hai vinto":["You won","Fituat"],
 "Hai perso":["You lost","Humbët"],
-"Pareggio":["Draw","Barazim"]
+"Pareggio":["Draw","Barazim"],
+"Vedi tutti":["See all","Shiko të gjitha"],
+"⭐ Novità":["⭐ New","⭐ Të reja"],
+"Corse":["Races","Garat"],
+"Corse TV":["TV Races","Garat TV"],
+"Bonus":["Bonus","Bonus"],
+"Gratta e vinci":["Scratch cards","Gërvisht dhe fito"],
+"Ruota":["Wheel","Rrota"],
+"Preferiti":["Favourites","Të preferuarat"],
+"♡ Preferiti":["♡ Favourites","♡ Të preferuarat"],
+"PIÙ ALTA":["HIGHER","MË E LARTË"],
+"INCASSA":["CASH OUT","TËRHIQ"],
+"LANCIA":["DROP","LËSHO"],
+"ESTRAI":["DRAW","HIDH"],
+"SCALA":["CLIMB","NGJITU"],
+"Punti demo, senza valore.":["Demo points, no value.","Pikë demo, pa vlerë."]
 };
 const col=l==="en"?0:l==="sq"?1:-1;
 const noto=s=>col<0?null:(Object.prototype.hasOwnProperty.call(G,s)?G[s][col]:null);
