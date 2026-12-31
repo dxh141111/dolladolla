@@ -50,6 +50,15 @@ module.exports = (app, pool, authenticate, bcrypt, rateLimit) => {
     res.json({ messages: r.rows });
   }));
 
+  app.get("/api/chat/:user", authenticate, route(async (req, res) => {
+    const r = await pool.query(
+      `SELECT (m.sender_id = $1) AS mine, m.body, m.created_at FROM messages m
+       JOIN users u ON LOWER(u.username) = LOWER($2)
+       WHERE (m.sender_id = $1 AND m.recipient_id = u.id::text) OR (m.sender_id = u.id::text AND m.recipient_id = $1)
+       ORDER BY m.id DESC LIMIT 100`, [String(req.user.sub), String(req.params.user)]);
+    res.json({ messages: r.rows.reverse() });
+  }));
+
   app.post("/api/messages", limite(30), authenticate, route(async (req, res) => {
     const to = String(req.body.to || "").trim();
     const body = String(req.body.body || "").trim();
