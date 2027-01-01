@@ -88,7 +88,7 @@ function disegna(){
  tondo(505,335,70,"#555c6b");tondo(505,335,64,"#2b2f38");
  for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3+i*Math.PI/3-ang,px=505+Math.cos(a)*42,py=335+Math.sin(a)*42;tondo(px,py,17,"#0a0a0a");
   const vista=k<i||(!attivo&&camere.length&&i);if(vista)tondo(px,py,12,camere[k]?"#ffd000":"#3a3f4a")}
- tondo(505,335,10,"#c5a65e");poli("#e0102b",290,252,310,252,505,268);
+ tondo(505,335,10,"#c5a65e");
  x.fillStyle="#fff";x.font="900 44px Arial";x.textAlign="left";if(attivo||molt>1)x.fillText("x"+molt.toFixed(2),20,60);x.textAlign="start";
  parti=parti.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;x.fillStyle=p.c;x.fillRect(p.x,p.y,6,8);return --p.v>0});
  x.restore();
