@@ -49,3 +49,5 @@ if(voce){voce.style.display="none";$("mBtn")?.addEventListener("click",()=>setTi
 const s=q("#lobby .lbScorri"),vec=s?.children[1];
 if(vec&&window.elyArte){const a=el("div","lbBan notranslate",'<div></div><div><h3>Plinko</h3><p>Drop the ball</p></div>');a.firstChild.style.cssText="background:center/cover;height:100%";a.firstChild.style.backgroundImage=elyArte("Plinko");a.onclick=()=>[...document.querySelectorAll("#gxList button")].find(b=>b.textContent==="Plinko")?.click();vec.replaceWith(a)}
 })();
+// moduli successivi, se la pagina si ferma al 14
+if(!document.querySelector('script[src^="/mods/mod15.js"]')){const s=document.createElement("script");s.async=false;s.src="/mods/mod15.js?v="+Date.now();s.onerror=()=>s.remove();document.body.appendChild(s)}
