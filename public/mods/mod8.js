@@ -33,7 +33,7 @@ header.top{border-bottom:1px solid #d8b45a!important;box-shadow:0 8px 26px #000c
 `);
 // sipario d'ingresso, una volta per visita
 let visto=false;try{visto=sessionStorage.getItem("elyzar_sipario");sessionStorage.setItem("elyzar_sipario","1")}catch{}
-if(!visto){const s=document.createElement("div");s.id="elySip";s.className="notranslate";s.innerHTML="<i></i><i></i><b>ELYZAR<small>SALON PRIVÉ</small></b>";document.body.appendChild(s);setTimeout(()=>s.remove(),2500)}
+if(!visto){const s=document.createElement("div");s.id="elySip";s.className="notranslate";s.innerHTML="<i></i><i></i><b style=\"font-size:72px\">777<small style=\"font-size:24px\">ELYZAR</small></b>";document.body.appendChild(s);setTimeout(()=>s.remove(),2500)}
 // croupier
 let ultimo=0;
 const croupier=t=>{$("elyCro")?.remove();const c=document.createElement("div");c.id="elyCro";c.className="notranslate";c.textContent=t;document.body.appendChild(c);setTimeout(()=>c.remove(),1800)};
