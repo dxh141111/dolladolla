@@ -1197,5 +1197,14 @@ button{transition:transform .1s,filter .1s}button:active{transform:scale(.95);fi
 window.stile=css=>document.head.appendChild(document.createElement("style")).textContent=css;
 for(let n=1;n<=14;n++){const s=document.createElement("script");s.async=false;s.src="/mods/mod"+n+".js?v="+Date.now();s.onerror=()=>s.remove();document.body.appendChild(s)}
 </script>
+<script>
+{const s=document.createElement("script");s.async=false;s.src="/mods/mod16.js?v="+Date.now();document.body.appendChild(s)}
+</script>
+<style>
+/* niente riflessi bianchi sulle copertine */
+html body .lbArte:after,html body #gxList button:after{display:none!important}
+/* stelle oro solo nel login */
+body:has(#authView.hidden) #elyOro{display:none!important}
+</style>
 </body>
 </html>
