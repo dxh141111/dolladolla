@@ -48,6 +48,6 @@ const GIOCHI={
 const lista=document.createElement("div");
 lista.innerHTML='<div class="lbTit"><h2>🎮 Arcade</h2></div><div id="gxList"></div>';lob.appendChild(lista);
 Object.entries(GIOCHI).forEach(([n,[i,f]],k)=>{const b=document.createElement("button");b.type="button";b.style.background=`linear-gradient(145deg,hsl(${k*36} 60% 28%),#0d1018)`;b.innerHTML="<i>"+i+"</i>"+n;
- b.onclick=()=>{vivo++;occupato=false;B.disabled=false;A.innerHTML=C.innerHTML=M.textContent="";M.style.color="#fff";$("#gxT",box).textContent=n;segna();box.style.display="block";f()};$("#gxList",lista).appendChild(b)});
+ b.onclick=()=>{vivo++;occupato=false;B.disabled=false;A.innerHTML=C.innerHTML=M.textContent="";M.style.color="#fff";$("#gxT",box).textContent=n;box.style.display="block";try{p=+localStorage.getItem("elyzar_demo")||1000}catch{}segna();f()};$("#gxList",lista).appendChild(b)});
 $("#gxX",box).onclick=()=>{vivo++;box.style.display="none"};
 })();
