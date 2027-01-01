@@ -59,6 +59,18 @@ module.exports = (app, pool, authenticate, bcrypt, rateLimit) => {
     res.json({ messages: r.rows.reverse() });
   }));
 
+  // bonus giornaliero: premio (punti demo) e blocco di 24 ore decisi dal server
+  app.post("/api/bonus", authenticate, route(async (req, res) => {
+    await pool.query("CREATE TABLE IF NOT EXISTS daily_bonus (user_id TEXT PRIMARY KEY, claimed_at TIMESTAMPTZ NOT NULL)");
+    const r = await pool.query(
+      `INSERT INTO daily_bonus (user_id, claimed_at) VALUES ($1, NOW())
+       ON CONFLICT (user_id) DO UPDATE SET claimed_at = NOW()
+       WHERE daily_bonus.claimed_at <= NOW() - INTERVAL '24 hours' RETURNING claimed_at`, [String(req.user.sub)]);
+    if (!r.rowCount) return res.status(429).json({ error: "Bonus already claimed. Come back tomorrow." });
+    const n = require("crypto").randomInt(100);
+    res.json({ prize: n < 45 ? 0 : n < 75 ? 50 : n < 90 ? 100 : n < 98 ? 250 : 1000 });
+  }));
+
   app.post("/api/messages", limite(30), authenticate, route(async (req, res) => {
     const to = String(req.body.to || "").trim();
     const body = String(req.body.body || "").trim();
