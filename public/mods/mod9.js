@@ -17,7 +17,7 @@ html.chiaro :is(img,canvas,video,.art){filter:invert(1) hue-rotate(180deg)}
 const vista=(id,titolo)=>{const v=el("div","elyV notranslate");v.id=id;const h=el("header","",`<button type="button">←</button><span>${titolo}</span><b></b>`);v.append(h);const c=el("div");v.append(c);document.body.append(v);
  const o={v,c,extra:h.lastChild,chiuso:()=>{},apri:()=>v.style.display="block"};h.firstChild.onclick=()=>{v.style.display="none";o.chiuso()};return o};
 const btn=(t,f,c="")=>{const b=el("button",c,t);b.type="button";b.onclick=f;return b};
-const punti=d=>{const p=(+get("elyzar_demo",1000)||1000)+(d||0);if(d)set("elyzar_demo",p);return p};
+const punti=d=>{const p=+get("elyzar_demo",1000)+(d||0);if(d)set("elyzar_demo",p);return p};
 window.ely={el,btn,vista,punti,get,set,festa:window.ely_festa};
 // settings
 const S=vista("elySet","Settings");
