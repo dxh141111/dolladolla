@@ -90,3 +90,4 @@ const b=btn("",apri,"notranslate");b.style.background="linear-gradient(145deg,#0
 const grande=btn("♠ TEXAS HOLD'EM POKER ♥",apri,"elyExtra notranslate");grande.style.cssText="padding:20px;font:900 18px Georgia;color:#f3d98c;border:2px solid #d8b45a;background:radial-gradient(#1b7a52,#062015)";$("lobby")?.querySelector(".lbScorri")?.after(grande);
 window.elyPoker={apri,migliore,G,get piatto(){return piatto}};
 })();
+if(!document.querySelector('script[src^="/multiplayer/poker-online.js"]')){const s=document.createElement("script");s.async=false;s.src="/multiplayer/poker-online.js?v="+Date.now();s.onerror=()=>s.remove();document.body.appendChild(s)}
