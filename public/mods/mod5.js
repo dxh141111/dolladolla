@@ -46,6 +46,7 @@ function festa(){
  (function giro(){x.clearRect(0,0,cv.width,cv.height);if(Date.now()>fine)return;
   m.forEach(c=>{c.y+=c.v;c.v+=.12;c.f+=.2;x.fillStyle="#f6c453";x.strokeStyle="#8a5a0a";x.lineWidth=2;x.beginPath();x.ellipse(c.x,c.y,Math.abs(Math.cos(c.f))*9+1,9,0,0,7);x.fill();x.stroke()});requestAnimationFrame(giro)})();
 }
+window.ely_festa=festa;
 const perde=()=>{nota(180,0,.25,"sawtooth",.07);nota(120,.12,.3,"sawtooth",.07)};
 // esiti: letti dai messaggi dei giochi
 const vinto=/(hai vinto|vinci \d|you wins? |you won|wins? \d|fituat|fiton \d|incassat[oi] \d|tris!)/i,perso=/(^perso$|^lost$|puntata persa|bet lost|hai perso|you lost|peccato|nessuna vincita)/i;
