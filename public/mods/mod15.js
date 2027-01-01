@@ -91,3 +91,15 @@ const grande=btn("♠ TEXAS HOLD'EM POKER ♥",apri,"elyExtra notranslate");gran
 window.elyPoker={apri,migliore,G,get piatto(){return piatto}};
 })();
 if(!document.querySelector('script[src^="/multiplayer/poker-online.js"]')){const s=document.createElement("script");s.async=false;s.src="/multiplayer/poker-online.js?v="+Date.now();s.onerror=()=>s.remove();document.body.appendChild(s)}
+// copertine dei giochi
+(()=>{
+const F={"Corse TV":"horse-racing","Elyzar 777":"elyzar-777","Blackjack 21":"blackjack","Biliardo":"billiards","Gratta e vinci":"scratch-cards","Texas Hold'em":"texas-holdem","Coin Flip":"coin-flip","Dragon Tiger":"dragon-tiger","Mines":"mines","Tower":"tower","Keno":"keno","Mystery Boxes":"mystery-box","Hi-Lo":"hi-lo","Plinko":"plinko","Penalty":"penalty","Baccarat":"baccarat","Color Game":"color-game"};
+stile(`.lbArte.cop,#gxList button.cop{background-size:cover!important;background-position:center!important;font-size:0!important;aspect-ratio:1/1!important;padding:0!important}.cop i,.cop:before{display:none!important}`);
+const metti=(e,f)=>{if(!f||e.classList.contains("cop"))return;e.classList.add("cop");e.style.setProperty("background-image",`url("/covers/${f}.jpg")`,"important")};
+const applica=()=>{
+ document.querySelectorAll("#lbRighe .lbArte").forEach(b=>metti(b,F[b.getAttribute("aria-label")]));
+ document.querySelectorAll("#gxList button").forEach(b=>{const t=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim();metti(b,F[t])});
+};
+const r=document.getElementById("lbRighe");if(r)new MutationObserver(applica).observe(r,{childList:true,subtree:true});applica();
+document.querySelectorAll("#lobby .lbScorri h3").forEach(h=>{if(h.textContent==="Plinko")h.closest(".lbBan").firstElementChild.style.backgroundImage='url("/covers/plinko.jpg")'});
+})();
