@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<script>Object.defineProperty(window,"punti",{get(){try{const v=localStorage.getItem("elyzar_demo");return v===null?1000:+v}catch{return 1000}},set(v){try{localStorage.setItem("elyzar_demo",v)}catch{}}});</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
@@ -598,7 +599,7 @@ const box=document.createElement("div");box.id="extra";
 box.innerHTML='<h3>Allenamento</h3><p>Punti: <b id="ePt">0</b> (senza valore, non toccano il saldo)</p><button type="button" data-x="gratta">Gratta e vinci</button><button type="button" data-x="ruota">Ruota</button><button type="button" data-x="biliardo">Biliardo</button><div id="eArea"></div><p id="eMsg"></p>';
 dash.appendChild(box);
 const q=s=>box.querySelector(s),area=q("#eArea");
-let punti=0,giro=0;
+let giro=0;
 const add=n=>{punti+=n;q("#ePt").textContent=punti};
 const msg=t=>q("#eMsg").textContent=t;
 const rnd=n=>Math.floor(Math.random()*n);
@@ -702,7 +703,7 @@ const q=s=>box.querySelector(s),griglia=q(".rulli"),celle=[];
 for(let i=0;i<15;i++){const c=document.createElement("div");c.className="cella";c.innerHTML="<span></span>";griglia.appendChild(c);celle.push(c)}
 const caso=()=>{let r=Math.random()*tot;return S.findIndex(s=>(r-=s[1])<0)};
 celle.forEach(c=>c.firstChild.textContent=S[caso()][0]);
-let punti=1000,gratis=0,auto=0,occupata=false,puntataGratis=10;
+let gratis=0,auto=0,occupata=false,puntataGratis=10;
 const mostra=()=>{q(".pt").textContent=Math.round(punti);q(".fs").textContent=gratis};
 const aspetta=t=>new Promise(r=>setTimeout(r,t));
 async function gira(){
@@ -993,7 +994,7 @@ const box=document.createElement("div");box.id="tv";
 box.innerHTML='<div class="schermo"><canvas width="640" height="400"></canvas><div class="nastro"><span></span></div></div><div class="q notranslate"></div><select aria-label="Puntata"><option>10</option><option>50</option><option>100</option><option>500</option></select> <button type="button" class="via">PARTENZA</button> <button type="button" class="voce">🔊</button><p class="m">Scegli un cavallo</p><small>Punti di allenamento: <b class="pt notranslate">1000</b> · senza valore</small>';
 dash.prepend(box);
 const q=s=>box.querySelector(s),c=q("canvas"),x=c.getContext("2d");
-let punti=1000,scelto=null,fase="attesa",t=0,prima=0,cav=[],ordine=[],pezzi=[],cam=0,parla=true,audio,flash=0,puntata=10,testa=-1;
+let scelto=null,fase="attesa",t=0,prima=0,cav=[],ordine=[],pezzi=[],cam=0,parla=true,audio,flash=0,puntata=10,testa=-1;
 const L=2400;
 const reset=()=>cav=H.map((h,i)=>({i,d:0,T:10+Math.random()*3,f:Math.random()*7}));
 const di=s=>{q(".m").textContent=s;q(".nastro span").textContent="● LIVE ELYZAR TV — "+s;if(parla&&fase!=="attesa"&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="it-IT";u.rate=1.2;speechSynthesis.speak(u)}};
@@ -1194,13 +1195,7 @@ button{transition:transform .1s,filter .1s}button:active{transform:scale(.95);fi
 </style>
 <script>
 window.stile=css=>document.head.appendChild(document.createElement("style")).textContent=css;
-(function carica(n){
-  const s=document.createElement("script");
-  s.src="/mods/mod"+n+".js?v="+Date.now();
-  s.onload=()=>carica(n+1);
-  s.onerror=()=>s.remove();
-  document.body.appendChild(s);
-})(1);
+for(let n=1;n<=14;n++){const s=document.createElement("script");s.async=false;s.src="/mods/mod"+n+".js?v="+Date.now();s.onerror=()=>s.remove();document.body.appendChild(s)}
 </script>
 </body>
 </html>
