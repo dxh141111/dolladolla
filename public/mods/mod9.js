@@ -42,17 +42,18 @@ const prepara=()=>{
  for(let i=0;i<60;i++){x.fillStyle="#fffa";x.fillText("✦",Math.random()*340,Math.random()*230)}
  finita=attesa>0;tratti=0;$("scP").textContent="";
  if(finita)$("scM").textContent="Next card in "+Math.floor(attesa/36e5)+"h "+Math.ceil(attesa%36e5/6e4)+"m";
- else{const r=Math.random();premio=r<.45?0:r<.75?50:r<.9?100:r<.98?250:1000;$("scM").textContent="Scratch with your finger"}
+ else{premio=null;$("scM").textContent="Touch the card to reveal"}
 };
 const punto=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*340/r.width,(e.clientY-r.top)*230/r.height]};
-cv.onpointerdown=e=>{if(finita)return;giu=true;ultimo=punto(e);cv.setPointerCapture(e.pointerId);$("scP").textContent=premio?"💰 "+premio:"No win"};
+let chiesto=false;
+cv.onpointerdown=async e=>{if(finita||chiesto)return;if(premio===null){chiesto=true;try{premio=(await api("/api/bonus",{method:"POST"})).prize;$("scM").textContent="Scratch with your finger";$("scP").textContent=premio?"💰 "+premio:"No win"}catch(err){$("scM").textContent=err.message}chiesto=false;return}giu=true;ultimo=punto(e);cv.setPointerCapture(e.pointerId);$("scP").textContent=premio?"💰 "+premio:"No win"};
 cv.onpointerup=cv.onpointercancel=()=>giu=false;
 cv.onpointermove=e=>{if(!giu||finita)return;const p=punto(e);x.globalCompositeOperation="destination-out";x.lineWidth=34;x.lineCap="round";x.beginPath();x.moveTo(...ultimo);x.lineTo(...p);x.stroke();ultimo=p;
  if(++tratti%8)return;const d=x.getImageData(0,0,340,230).data;let v=0,n=0;for(let i=3;i<d.length;i+=64){n++;if(!d[i])v++}
  if(v/n>.5){finita=true;x.clearRect(0,0,340,230);set("elyzar_bonus",Date.now());if(premio){punti(premio);ely.festa?.()}$("scM").textContent=premio?"You won "+premio+" demo points!":"Not this time. Come back tomorrow."}};
 const nav=document.querySelectorAll("#lbNav button");
 const prendi=(i,f)=>nav[i]?.addEventListener("click",e=>{e.stopImmediatePropagation();f()},true);
-prendi(3,()=>{prepara();B.apri()});
+prendi(3,()=>{if(premio===null||premio===undefined||finita)prepara();B.apri()});
 // banner: Air slide + autoplay
 const scorri=$("lobby")?.querySelector(".lbScorri");
 if(scorri){const a=el("div","lbBan notranslate",'<div style="background:linear-gradient(#0b1030,#e0673a);display:grid;place-items:center;font-size:46px">✈️</div><div><h3>Elyzar Air</h3><p>Tap to fly</p></div>');a.onclick=()=>ely.air?.();scorri.append(a);
