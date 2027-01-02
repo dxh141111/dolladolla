@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR AIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 10%,#1d2460,#0a0b1f 50%,#030208);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 28px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+canvas{width:100%;display:block;border:3px solid #d9ac52;border-radius:14px;box-shadow:0 0 22px #c7851f66}
+#hist{display:flex;gap:4px;overflow:hidden;height:24px;margin:6px 0}
+#hist i{flex:0 0 auto;font-style:normal;padding:4px 8px;border-radius:12px;background:#1c1f45}
+.info{display:flex;gap:6px;margin:6px 0}
+.info span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.info b{display:block;font-size:16px;color:#fff}
+section{border:2px solid #d9ac52;border-radius:12px;background:linear-gradient(#1c0f1c,#08040a);padding:8px;margin:8px 0}
+.row{display:flex;gap:5px;margin-bottom:6px;align-items:center}
+button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#14102a;height:38px;flex:1;min-width:0;text-align:center}
+button{cursor:pointer}button.on{background:#7a5a10;box-shadow:0 0 10px #ffc030}
+button:disabled{opacity:.4}
+input{font-size:16px}label{flex:1;display:flex;align-items:center;gap:4px}
+.go{width:100%;height:56px;font-size:17px;border:3px solid #ffe29a;background:linear-gradient(#2fd06a,#086b30)}
+.go.bet{background:linear-gradient(#b3102b,#520312)}
+.go.cash{background:linear-gradient(#ffd23a,#d97700);color:#240d00;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.03);box-shadow:0 0 18px #ffb000}}
+p{font:11px/1.6 Georgia,serif;opacity:.8}
+</style></head><body><main>
+<h1>ELYZAR AIR</h1>
+<div id="hist"></div>
+<canvas id="cv" width="700" height="460" aria-label="Volo"></canvas>
+<div class="info"><span>Crediti<b id="cr"></b></span><span>Vinti nel giro<b id="wn">0</b></span><span>Record<b id="rec">—</b></span></div>
+<div id="panels"></div>
+<div class="row"><button id="snd">Audio sì</button></div>
+<p>L’aereo può esplodere in qualsiasi momento, anche a 1,00x. Ogni volo è indipendente. Ritorno teorico: 97%.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),x=cv.getContext('2d');
+let cred=1000,phase='wait',t0=performance.now(),crash=1,mult=1,won=0,best=0,mute=false,ac,hist=[],parts=[],lastBeep=0;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v}catch(e){}
+const save=()=>{try{localStorage.setItem('elyzar_demo',cred)}catch(e){}};
+const fmt=m=>m.toFixed(2)+'x',r2=n=>Math.round(n*100)/100;
+function tone(f,d=.08,type='triangle'){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function newCrash(){const u=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;return Math.max(1,Math.floor(97/(1-u))/100)}
+const panels=[0,1].map(i=>{
+ const el=document.createElement('section');
+ el.innerHTML=`<div class="row"><button>−</button><input class="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button>+</button><button>½</button><button>×2</button></div>
+ <div class="row"><button class="ab">Auto puntata</button><label>Incasso a <input class="auto" type="number" inputmode="decimal" step="0.1" min="1.01" placeholder="off"></label></div><button class="go"></button>`;
+ $('#panels').appendChild(el);
+ const p={el,bet:0,next:false,auto:false,done:0,amt:el.querySelector('.amt'),target:el.querySelector('.auto'),go:el.querySelector('.go'),ab:el.querySelector('.ab'),goal:0};
+ const b=el.querySelectorAll('.row button'),set=v=>{p.amt.value=Math.max(1,Math.floor(v));paint()};
+ b[0].onclick=()=>set(+p.amt.value-5);b[1].onclick=()=>set(+p.amt.value+5);b[2].onclick=()=>set(+p.amt.value/2);b[3].onclick=()=>set(+p.amt.value*2);
+ p.ab.onclick=()=>{p.auto=!p.auto;p.ab.classList.toggle('on',p.auto);if(p.auto&&phase=='wait'&&!p.bet)place(p);else if(p.auto&&!p.bet)p.next=true;paint()};
+ p.amt.oninput=()=>paint();p.go.onclick=()=>press(p);return p});
+function place(p){const v=Math.floor(+p.amt.value);if(!(v>=1)||v>cred){p.next=false;p.auto=false;p.ab.classList.remove('on');return false}cred=r2(cred-v);p.bet=v;p.done=0;p.next=false;save();return true}
+function press(p){
+ if(phase=='fly'&&p.bet&&!p.done){const m=Math.exp(.00012*(performance.now()-t0));if(m<crash)cash(p,Math.floor(m*100)/100)}
+ else if(phase=='wait'){if(p.bet){cred=r2(cred+p.bet);p.bet=0;p.auto=false;p.ab.classList.remove('on');save()}else if(place(p))tone(900)}
+ else p.next=!p.next;
+ paint()}
+function cash(p,m){p.done=m;const w=r2(p.bet*m);cred=r2(cred+w);won=r2(won+w);save();tone(880,.12);setTimeout(()=>tone(1320,.2),90);paint()}
+function paint(){
+ $('#cr').textContent=cred;$('#wn').textContent=won;
+ panels.forEach((p,i)=>{let t,c='go',off=false;const v=Math.floor(+p.amt.value)||0;
+  if(phase=='fly'&&p.bet&&!p.done){t='INCASSA '+r2(p.bet*mult).toFixed(2);c+=' cash'}
+  else if(phase=='wait'&&p.bet){t='ANNULLA '+p.bet;c+=' bet'}
+  else if(phase=='wait'){t='PUNTA '+v;off=v<1||v>cred}
+  else if(p.done){t=(p.next?'PRENOTATA · ':'')+'Incassato a '+fmt(p.done)}
+  else{t=p.next?'PRENOTATA (annulla)':'PRENOTA PROSSIMO VOLO'}
+  p.go.textContent=t;p.go.className=c;p.go.disabled=off})}
+const stars=[...Array(70)].map(()=>[Math.random()*700,Math.random()*460,Math.random()*2+.5]);
+function plane(px,py,a){x.save();x.translate(px,py);x.rotate(a);x.shadowColor='#ffb52e';x.shadowBlur=18;
+ const P=(c,pts)=>{x.fillStyle=c;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill()};
+ P('#d9ac52',[[-46,-6],[-58,-34],[-40,-32],[-22,-8]]);x.fillStyle='#f4efe4';x.beginPath();x.ellipse(0,0,52,14,0,0,7);x.fill();x.shadowBlur=0;
+ P('#111',[[28,-12],[52,-4],[52,4],[28,12]]);P('#223a66',[[0,-12],[14,-24],[28,-12]]);P('#d9ac52',[[-8,2],[16,2],[-22,34],[-36,32]]);
+ x.fillStyle='#ccc8';x.beginPath();x.ellipse(58,0,4,18+Math.random()*10,0,0,7);x.fill();x.restore()}
+function draw(now){
+ const g=x.createLinearGradient(0,0,0,460);g.addColorStop(0,'#070a24');g.addColorStop(1,phase=='boom'?'#5a1408':'#2a2260');x.fillStyle=g;x.fillRect(0,0,700,460);
+ const speed=phase=='fly'?now-t0:0;x.fillStyle='#fff';stars.forEach(([sx,sy,r])=>x.fillRect(((sx-speed*r*.03)%700+700)%700,sy,r,r));
+ x.strokeStyle='#d9ac5222';x.lineWidth=1;for(let i=1;i<7;i++){x.beginPath();x.moveTo(0,i*70);x.lineTo(700,i*70);x.moveTo(i*100,0);x.lineTo(i*100,460);x.stroke()}
+ if(phase!='wait'){const q=Math.min(1,Math.log(mult)/1.4),px=40+q*540,py=420-q*q*300-(q>=1?Math.sin(now/300)*12:0),cx=40+q*330;
+  x.beginPath();x.moveTo(40,420);x.quadraticCurveTo(cx,420,px,py);x.strokeStyle='#ffc030';x.lineWidth=6;x.shadowColor='#ff9d1f';x.shadowBlur=24;x.stroke();x.shadowBlur=0;
+  x.lineTo(px,420);x.fillStyle='#ffc03022';x.fill();
+  if(phase=='fly')plane(px,py,-Math.atan2(420-py,px-cx+1)*.8);
+  else{if(!parts.length)parts=[...Array(90)].map(()=>({x:px,y:py,vx:Math.random()*10-5,vy:Math.random()*10-6,l:1,r:3+Math.random()*14,c:['#fff3a0','#ffb000','#ff4d1a','#555'][Math.random()*4|0]}));
+   parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l-=.012;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r*Math.max(0,p.l),0,7);x.fill()});x.globalAlpha=1}}
+ x.textAlign='center';x.shadowColor='#000';x.shadowBlur=12;
+ if(phase=='wait'){const s=Math.max(0,6-(now-t0)/1000);x.fillStyle='#ffe29a';x.font='44px Limelight,serif';x.fillText('DECOLLO TRA '+s.toFixed(1),350,200);x.fillRect(200,240,300*s/6,10);plane(90,410,0)}
+ else{x.fillStyle=phase=='boom'?'#ff5a5a':mult>=10?'#ff8ad8':mult>=2?'#7dffb0':'#fff';x.font='96px Limelight,serif';x.fillText(fmt(mult),350,150);if(phase=='boom'){x.font='34px Limelight,serif';x.fillText('ESPLOSO!',350,205)}}
+ x.shadowBlur=0}
+function tick(){
+ const now=performance.now(),el=now-t0;
+ if(phase=='wait'&&el>=6000){phase='fly';t0=now;mult=1;crash=newCrash();parts=[];paint()}
+ else if(phase=='fly'){const m=Math.exp(.00012*el),cap=Math.min(m,crash);
+  panels.forEach(p=>{const a=+p.target.value;if(p.bet&&!p.done&&a>=1.01&&a<=cap)cash(p,r2(a))});
+  mult=Math.floor(cap*100)/100;
+  if(m>=crash){phase='boom';t0=now;hist.unshift(crash);hist.length=Math.min(hist.length,14);if(crash>best){best=crash;$('#rec').textContent=fmt(best)}
+   $('#hist').innerHTML=hist.map(h=>`<i style="color:${h>=10?'#ff8ad8':h>=2?'#7dffb0':'#9fb4ff'}">${fmt(h)}</i>`).join('');tone(80,.8,'sawtooth')}
+  else if(now-lastBeep>300){lastBeep=now;tone(200+Math.min(1200,mult*80),.05)}
+  paint()}
+ else if(phase=='boom'&&el>=3000){phase='wait';t0=now;won=0;panels.forEach(p=>{p.bet=0;p.done=0;if(p.auto||p.next)place(p)});
+  if(cred<1&&!panels.some(p=>p.bet)){cred=1000;save()}paint()}
+}
+function loop(){tick();draw(performance.now());requestAnimationFrame(loop)}
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+addEventListener('pagehide',()=>{if(phase=='wait')panels.forEach(p=>{cred=r2(cred+p.bet);p.bet=0});save()});
+paint();loop();
+</script></body></html>
