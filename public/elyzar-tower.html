@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Tower</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 15%,#3b1c5a,#150a24 55%,#040208);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 32px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+#tw{border:3px solid #d9ac52;border-radius:90px 90px 14px 14px;padding:34px 10px 10px;background:repeating-linear-gradient(0deg,#160c22 0 20px,#1c1030 20px 22px);box-shadow:0 0 24px #c7851f55}
+.fl{display:flex;gap:5px;margin-top:5px;align-items:center;border-radius:9px;padding:2px}
+.fl.on{background:#ffe45c22;box-shadow:0 0 0 2px #ffe45c,0 0 16px #ffc030}
+.fl small{width:64px;font-size:11px;color:#ffe29a}
+.fl button{flex:1;height:36px;border-radius:8px;border:1px solid #6f4b9a;background:linear-gradient(#432664,#22123a);font-size:19px;box-shadow:0 3px 0 #0b0512}
+.fl button.ok{background:radial-gradient(#fff3a0,#d99a10);animation:pop .35s}.fl button.no{background:radial-gradient(#ff7a5a,#7a0512);animation:pop .5s}
+.fl button.dim{opacity:.4}
+@keyframes pop{from{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.25)}}
+#tw.shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#res{min-height:46px;font:400 21px Limelight,serif;padding:11px;border:2px solid #d9ac52;border-radius:10px;background:#090305;margin:8px 0}
+.row{display:flex;gap:5px;margin:7px 0;align-items:stretch}
+.row>span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:15px;color:#fff}
+.row button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#1c1030;min-height:40px;flex:1;min-width:0;text-align:center;cursor:pointer}
+input{font-size:16px}.row button.sel{background:#7a5a10;box-shadow:0 0 10px #ffc030}.row button:disabled{opacity:.4}
+#go{width:100%;min-height:58px;font:inherit;font-size:20px;border:3px solid #ffe29a;border-radius:30px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00;cursor:pointer}
+p{font:11px/1.6 Georgia,serif;opacity:.8}
+</style></head><body><main>
+<h1>TOWER</h1>
+<div id="tw"></div>
+<div id="res" aria-live="polite">Scegli la difficoltà e inizia</div>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Incasso<b id="cash">0</b></span><span>Record piani<b id="rec">0</b></span></div>
+<div class="row" id="diff"></div>
+<div class="row"><button id="half">½</button><input id="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button id="dbl">×2</button></div>
+<button id="go"></button>
+<div class="row"><button id="rand">Casella a caso</button><button id="snd">Audio sì</button></div>
+<p id="info"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),D={Facile:[4,3],Medio:[3,2],Difficile:[2,1],Esperto:[3,1],Maestro:[4,1]};
+let cred=1000,d='Medio',g=null,show=null,rec=0,mute=false,ac;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v;g=JSON.parse(localStorage.getItem('elyzar_tower'));if(g)d=g.d}catch(e){}
+const r2=v=>Math.floor(v*100+1e-6)/100,stake=()=>Math.floor(+$('#amt').value)||0;
+const rnd=n=>{const a=new Uint32Array(1),max=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n};
+const save=()=>{try{localStorage.setItem('elyzar_demo',cred);g?localStorage.setItem('elyzar_tower',JSON.stringify(g)):localStorage.removeItem('elyzar_tower')}catch(e){}};
+function tone(f,t=.12,type='triangle'){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),q=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.value=f;q.gain.setValueAtTime(.12,n);q.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(q).connect(ac.destination);o.start();o.stop(n+t)}
+const mult=k=>k?r2(.97*Math.pow(D[d][0]/D[d][1],k)):1;
+let floors=[];
+function build(){$('#tw').innerHTML='';floors=[];
+ for(let f=8;f>=0;f--){const el=document.createElement('div');el.className='fl';el.innerHTML='<small></small>';$('#tw').appendChild(el);
+  const b=[...Array(D[d][0])].map((_,i)=>{const x=document.createElement('button');x.setAttribute('aria-label','Piano '+(f+1)+', casella '+(i+1));x.onclick=()=>open(f,i);el.appendChild(x);return x});floors[f]={el,b}}
+ const[n,s]=D[d];$('#info').textContent=`${n} caselle per piano, ${s} sicure. Arrivare in cima: ${(Math.pow(s/n,9)*100).toFixed(s/n<.4?4:2)}% di probabilità. Ritorno teorico: 97%.`}
+function ui(){const t=g||show,k=g?g.pick.length:0;
+ floors.forEach(({el,b},f)=>{el.classList.toggle('on',!!g&&f==k);el.firstChild.textContent=mult(f+1)+'x';
+  b.forEach((x,i)=>{let c='',txt='';
+   if(t&&t.pick[f]===i){const ok=t.safe[f].includes(i);c=ok?'ok':'no';txt=ok?'💎':'💣'}
+   else if(show&&!g){const ok=show.safe[f].includes(i);c='dim';txt=ok?'💎':'💣'}
+   if(x.className!==c||x.textContent!==txt){x.className=c;x.textContent=txt}
+   x.disabled=!g||f!=k})});
+ $('#cr').textContent=r2(cred);$('#cash').textContent=g&&k?r2(g.bet*mult(k)):0;$('#rec').textContent=rec;
+ $('#go').textContent=g?(k?'INCASSA '+r2(g.bet*mult(k)):'ANNULLA PUNTATA'):'INIZIA';
+ $('#amt').disabled=$('#half').disabled=$('#dbl').disabled=!!g;$('#rand').disabled=!g;
+ document.querySelectorAll('#diff button').forEach(b=>{b.disabled=!!g;b.classList.toggle('sel',b.textContent==d)})}
+function finish(text){show=g;g=null;$('#res').textContent=text;if(cred<1)cred=1000;save();ui()}
+function cash(){const k=g.pick.length,w=k?r2(g.bet*mult(k)):g.bet;cred=r2(cred+w);if(k){tone(900,.15);setTimeout(()=>tone(1350,.3),100)}finish(k?'Incassati '+w+'!':'Puntata restituita')}
+function open(f,i){if(!g||f!=g.pick.length)return;g.pick.push(i);
+ if(!g.safe[f].includes(i)){tone(70,.6,'sawtooth');const t=$('#tw');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');return finish('Crollato! Persi '+g.bet)}
+ rec=Math.max(rec,f+1);tone(500+f*110);if(f==8)return cash();$('#res').textContent='Piano '+(f+1)+' superato';save();ui()}
+$('#go').onclick=()=>{if(g)return cash();const v=stake();if(v<1||v>cred){$('#res').textContent='Puntata non valida';return}
+ const[n,s]=D[d],safe=[...Array(9)].map(()=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,s)});
+ cred=r2(cred-v);g={d,bet:v,safe,pick:[]};show=null;$('#res').textContent='Sali dal basso';tone(700);save();ui()};
+$('#rand').onclick=()=>{if(g)open(g.pick.length,rnd(D[d][0]))};
+Object.keys(D).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{d=n;show=null;build();ui()};$('#diff').appendChild(b)});
+$('#half').onclick=()=>$('#amt').value=Math.max(1,Math.floor(stake()/2));
+$('#dbl').onclick=()=>$('#amt').value=Math.max(1,stake()*2);
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+build();ui();
+</script></body></html>
