@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Blackjack</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 15%,#6b0f24,#25030c 45%,#050102);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 26px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff8a1f;padding:14px 44px 8px}
+.table{background:radial-gradient(ellipse at 50% 30%,#13894f,#064024 75%);border:8px solid #4a1d0c;outline:2px solid #d9ac52;border-radius:18px 18px 150px 150px;padding:10px 6px 30px;box-shadow:inset 0 0 0 2px #f6dc97,inset 0 0 40px #000a,0 12px 30px #000}
+.hand{display:flex;justify-content:center;min-height:90px;padding-left:22px}
+.c{width:58px;height:84px;margin-left:-22px;border-radius:7px;background:linear-gradient(135deg,#fff,#e9e2d0);color:#14080a;box-shadow:-3px 4px 8px #0008;font:bold 19px Georgia,serif;line-height:1;display:flex;flex-direction:column;justify-content:space-between;padding:6px;text-align:left}
+.c b{font-size:32px;align-self:flex-end}.c.red{color:#c0102b}
+.c.back{background:repeating-linear-gradient(45deg,#7a0b1e 0 5px,#b3102b 5px 10px);border:3px solid #f6dc97}
+.c.new{animation:deal .4s ease-out}@keyframes deal{from{transform:translate(160px,-140px) rotate(200deg);opacity:0}}
+.c.flip{animation:flip .45s}@keyframes flip{from{transform:rotateY(90deg)}}
+.tag{display:inline-block;margin:4px;padding:3px 10px;border-radius:20px;background:#0009;color:#fff}
+#hands{display:flex;justify-content:center;gap:4px}
+#hands>div{flex:1;border-radius:10px;padding:4px}
+#hands>div.on{background:#ffe45c26;box-shadow:0 0 0 2px #ffe45c}
+#res{min-height:42px;font:400 19px Limelight,serif;color:#ffe9ad;padding:10px 2px;border:2px solid #d9ac52;border-radius:10px;background:#090305;margin:10px 0}
+.bar{display:flex;gap:6px;margin:8px 0;justify-content:center;align-items:center}
+.bar>span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.bar>span b{display:block;font-size:16px;color:#fff}
+button{font:inherit;color:#f3d58a;cursor:pointer;border:1px solid #d9ac52;border-radius:9px;background:linear-gradient(#2d1a1e,#0b0507);min-height:44px;flex:1}
+button:disabled{opacity:.35}
+button.sel,button.tip{box-shadow:0 0 0 2px #ffe45c,0 0 14px #ffc030;color:#fff}
+.chip{flex:0 0 48px;height:48px;border-radius:50%;border:4px dashed #fff;color:#fff}
+.main{background:linear-gradient(#ff4d63,#8a0719);color:#fff;font-size:15px;min-height:52px}
+details{text-align:left;font:11px/1.7 Georgia,serif;margin-top:8px}
+</style></head><body><main>
+<h1>ELYZAR BLACKJACK</h1>
+<div class="table">
+ <div id="dv" class="tag">Banco</div><div class="hand" id="dealer"></div>
+ <div style="margin:6px 0;color:#f6dc97">BLACKJACK PAGA 3:2 · IL BANCO STA SU 17</div>
+ <div id="hands"></div>
+</div>
+<div id="res" aria-live="polite">Fate il vostro gioco</div>
+<div class="bar"><span>Crediti<b id="cr"></b></span><span>Vinti<b id="wn">0</b></span><span>Mano<b id="st">0 V · 0 P</b></span></div>
+<div class="bar" id="spots"></div><div class="bar" id="chips"></div><div class="bar" id="pre"></div><div class="bar" id="act"></div><div class="bar" id="opt"></div>
+<details><summary>Regole e pagamenti</summary>6 mazzi, mescolati al 25% rimasto. Raddoppio su due carte, anche dopo la divisione. Una sola divisione; gli assi divisi ricevono una carta. Resa: torna metà puntata. Assicurazione 2:1.<br>Perfect Pairs: mista 6:1, stesso colore 12:1, stesso seme 25:1.<br>21+3: colore 5:1, scala 10:1, tris 30:1, scala colore 40:1, tris dello stesso seme 100:1.<br>Le puntate extra rendono al banco molto più della mano principale.</details>
+</main>
+<script>
+const $=s=>document.querySelector(s),sleep=t=>new Promise(r=>setTimeout(r,turbo?t/3:t));
+const R=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],S=['♠','♥','♦','♣'];
+let cred=1000,shoe=[],bet={m:0,pp:0,tp:0},last=null,spot='m',chip=10,phase='bet',hands=[],dealer=[],cur=0,hole=true,ins=0,paid=0,W=0,L=0,turbo=false,mute=false,help=false,ac;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v}catch(e){}
+const save=()=>{try{localStorage.setItem('elyzar_demo',cred)}catch(e){}};
+function rand(n){const a=new Uint32Array(1),max=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n}
+function shuffle(){shoe=[];for(let d=0;d<6;d++)for(const s of S)for(let r=0;r<13;r++)shoe.push({r,s});for(let i=shoe.length-1;i>0;i--){const j=rand(i+1);[shoe[i],shoe[j]]=[shoe[j],shoe[i]]}}
+const pip=c=>Math.min(c.r+1,10);
+function val(cs){let t=cs.reduce((a,c)=>a+pip(c),0),soft=false;if(cs.some(c=>c.r==0)&&t<12){t+=10;soft=true}return{t,soft}}
+const natural=cs=>cs.length==2&&val(cs).t==21;
+const total=b=>b.m+b.pp+b.tp;
+function tone(f,d=.08){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+const say=t=>$('#res').textContent=t;
+function btn(box,text,fn,cls=''){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;$(box).appendChild(b);return b}
+const face=(c,back)=>{if(back)return'<div class="c back"></div>';const n=c.seen?c.flip?'flip':'':'new';c.seen=true;c.flip=false;return`<div class="c ${n} ${c.s=='♥'||c.s=='♦'?'red':''}"><span>${R[c.r]}<br>${c.s}</span><b>${c.s}</b></div>`};
+function tip(){const h=hands[cur],c=h.c,u=pip(dealer[0])==1?11:pip(dealer[0]),{t,soft}=val(c),two=c.length==2,D=x=>two&&x?'Raddoppia':null;
+ if(two&&hands.length==1&&c[0].r==c[1].r){const p=pip(c[0]);if(p==1||p==8||(p==9&&![7,10,11].includes(u))||((p==7||p==2||p==3)&&u<8)||(p==6&&u<7)||(p==4&&(u==5||u==6)))return'Dividi'}
+ if(soft){if(t>18)return'Stai';if(t==18)return D(u>2&&u<7)||(u<9?'Stai':'Carta');return D(u<7&&u>=(t==17?3:t>14?4:5))||'Carta'}
+ if(two&&hands.length==1&&((t==16&&u>8)||(t==15&&u==10)))return'Resa';
+ if(t>16||(t>12&&u<7)||(t==12&&u>3&&u<7))return'Stai';
+ return D((t==11&&u<11)||(t==10&&u<10)||(t==9&&u>2&&u<7))||'Carta'}
+function ui(){
+ $('#cr').textContent=cred;$('#st').textContent=W+' V · '+L+' P';
+ $('#dealer').innerHTML=dealer.map((c,i)=>face(c,i==1&&hole)).join('');
+ $('#dv').textContent='Banco'+(dealer.length?' · '+val(hole?[dealer[0]]:dealer).t:'');
+ $('#hands').innerHTML=(hands.length?hands:[{c:[],bet:0}]).map((h,i)=>`<div class="${phase=='play'&&i==cur?'on':''}"><div class="hand">${h.c.map(c=>face(c)).join('')}</div>${h.c.length?`<span class="tag">${val(h.c).t} · ${h.bet}</span>`:''}</div>`).join('');
+ ['spots','chips','pre','act'].forEach(i=>$('#'+i).innerHTML='');
+ if(phase=='bet'){
+  [['m','Puntata'],['pp','Perfect Pairs'],['tp','21+3']].forEach(([k,n])=>btn('#spots',n+': '+bet[k],()=>{spot=k;ui()},spot==k?'sel':''));
+  [[1,'#666'],[10,'#b3102b'],[25,'#0b7a43'],[100,'#111'],[500,'#6d28d9']].forEach(([v,col])=>btn('#chips',v,()=>{chip=v;if(total(bet)+v>cred)say('Crediti insufficienti');else{bet[spot]+=v;tone(900,.04)}ui()},'chip'+(chip==v?' sel':'')).style.background=col);
+  btn('#pre','Pulisci',()=>{bet={m:0,pp:0,tp:0};ui()});
+  btn('#pre','Ripeti',()=>{if(last&&total(last)<=cred){bet={...last};ui()}}).disabled=!last;
+  btn('#pre','×2',()=>{if(total(bet)*2<=cred){for(const k in bet)bet[k]*=2;ui()}});
+  btn('#act','DISTRIBUISCI',deal,'main').disabled=!bet.m||total(bet)>cred;
+ }else if(phase=='ins'){
+  btn('#act','Assicura ('+Math.floor(hands[0].bet/2)+')',()=>insurance(true),'main').disabled=cred<Math.floor(hands[0].bet/2);
+  btn('#act','No grazie',()=>insurance(false),'main');
+ }else if(phase=='play'){
+  const h=hands[cur],two=h.c.length==2,one=hands.length==1,hint=help?tip():'';
+  [['Carta',hit,true],['Stai',next,true],['Raddoppia',dbl,two&&cred>=h.bet],['Dividi',split,one&&two&&h.c[0].r==h.c[1].r&&cred>=h.bet],['Resa',surrender,one&&two]].forEach(([n,f,ok])=>btn('#act',n,()=>{if(phase=='play')f()},n==hint?'tip':'').disabled=!ok);
+ }
+}
+async function give(cs){cs.push(shoe.pop());tone(420,.06);ui();await sleep(420)}
+async function deal(){
+ if(phase!='bet'||!bet.m||total(bet)>cred)return;phase='wait';if(shoe.length<78){shuffle();say('Mescolo il sabot')}else say('Carte in tavola');
+ cred-=total(bet);save();last={...bet};paid=0;ins=0;hole=true;cur=0;dealer=[];hands=[{c:[],bet:bet.m}];$('#wn').textContent=0;
+ const p=hands[0].c;await give(p);await give(dealer);await give(p);await give(dealer);
+ side();
+ if(dealer[0].r==0){phase='ins';say('Il banco ha un asso. Assicurazione?');ui()}else start();
+}
+function side(){const[a,b]=hands[0].c,u=dealer[0],red=c=>c.s=='♥'||c.s=='♦',msg=[];
+ if(bet.pp&&a.r==b.r){const k=a.s==b.s?25:red(a)==red(b)?12:6;pay(bet.pp*(k+1));msg.push('Coppia '+k+':1')}
+ if(bet.tp){const t=[a,b,u],v=t.map(c=>c.r).sort((x,y)=>x-y),fl=t.every(c=>c.s==a.s),tris=v[0]==v[2],sc=(v[1]==v[0]+1&&v[2]==v[1]+1)||v.join()=='0,11,12';
+  const k=tris&&fl?100:sc&&fl?40:tris?30:sc?10:fl?5:0;if(k){pay(bet.tp*(k+1));msg.push('21+3 '+k+':1')}}
+ if(msg.length)say(msg.join(' · '))}
+function pay(n){cred+=n;paid+=n;save();if(n)tone(1200,.2)}
+function insurance(yes){if(phase!='ins')return;if(yes){ins=Math.floor(hands[0].bet/2);cred-=ins;save()}start()}
+function start(){
+ if(natural(dealer)){if(ins)pay(ins*3);return end()}
+ if(natural(hands[0].c))return end();
+ phase='play';say(ins?'Il banco non ha blackjack':'Tocca a te');ui()}
+async function hit(){phase='wait';const h=hands[cur];await give(h.c);phase='play';val(h.c).t>=21?next():ui()}
+async function dbl(){phase='wait';const h=hands[cur];cred-=h.bet;save();h.bet*=2;await give(h.c);next()}
+function surrender(){hands[0].out=true;pay(Math.floor(hands[0].bet/2));end()}
+async function split(){phase='wait';const h=hands[0],aces=h.c[0].r==0;cred-=h.bet;save();hands=[{c:[h.c[0]],bet:h.bet,sp:true},{c:[h.c[1]],bet:h.bet,sp:true}];
+ await give(hands[0].c);await give(hands[1].c);if(aces)return end();phase='play';val(hands[0].c).t==21?next():ui()}
+function next(){if(cur<hands.length-1){cur++;phase='play';val(hands[cur].c).t==21?next():ui()}else end()}
+async function end(){
+ phase='wait';hole=false;dealer[1].seen=true;dealer[1].flip=true;ui();await sleep(600);
+ const bj=h=>!h.sp&&natural(h.c);
+ if(hands.some(h=>!h.out&&!bj(h)&&val(h.c).t<22))while(val(dealer).t<17)await give(dealer);
+ const d=val(dealer).t,dbj=natural(dealer);
+ const out=hands.map(h=>{const t=val(h.c).t;let r,n;
+  if(h.out){r=0;n='Resa'}else if(t>21){r=0;n='Sballato'}else if(bj(h)&&!dbj){r=h.bet+Math.floor(h.bet*1.5);n='BLACKJACK!'}else if(dbj&&!bj(h)){r=0;n='Blackjack del banco'}
+  else if(d>21||t>d){r=h.bet*2;n='Hai vinto'}else if(t==d){r=h.bet;n='Pari'}else{r=0;n='Vince il banco'}
+  pay(r);if(r>h.bet)W++;else if(r<h.bet)L++;return n});
+ say(out.join(' · ')+(paid?' · incassi '+paid:''));$('#wn').textContent=paid;
+ if(cred<1){cred=1000;save();say('Crediti demo ricaricati')}
+ bet={m:0,pp:0,tp:0};if(total(last)<=cred)bet={...last};phase='bet';ui();
+}
+const opt=(n,get,flip)=>{const b=btn('#opt','',()=>{flip();paint();ui()}),paint=()=>{b.textContent=n+(get()?' sì':' no');b.classList.toggle('sel',get())};paint()};
+opt('Aiuto',()=>help,()=>help=!help);opt('Turbo',()=>turbo,()=>turbo=!turbo);opt('Audio',()=>!mute,()=>mute=!mute);
+shuffle();ui();
+</script></body></html>
