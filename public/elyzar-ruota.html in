@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Wheel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 30%,#3b1a6b,#14082b 50%,#040208);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 28px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+canvas{width:100%;display:block;filter:drop-shadow(0 12px 22px #000)}
+#res{height:48px;line-height:44px;font:400 24px Limelight,serif;border:2px solid #d9ac52;border-radius:10px;background:#090305;margin:6px 0}
+#res.win{animation:fl .3s steps(1) 10}@keyframes fl{50%{background:#c9961f;color:#1a0208}}
+.row{display:flex;gap:6px;margin:7px 0;align-items:center}
+.row>span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:16px;color:#fff}
+button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#1c1030;height:42px;flex:1;min-width:0;text-align:center}
+input{font-size:17px}button{cursor:pointer}button.on{background:#7a5a10;box-shadow:0 0 12px #ffc030}button:disabled{opacity:.4}
+#go{width:100%;height:60px;border:3px solid #ffe29a;border-radius:32px;background:linear-gradient(#ff4d63,#8a0719);font-size:22px;box-shadow:0 0 18px #ff2040aa}
+#hist{display:flex;gap:4px;overflow:hidden;height:26px}
+#hist i{flex:0 0 auto;font-style:normal;padding:5px 9px;border-radius:13px;color:#fff}
+p{font:11px/1.6 Georgia,serif;opacity:.8;margin-top:8px}
+</style></head><body><main>
+<h1>ELYZAR WHEEL</h1>
+<canvas id="cv" width="700" height="700" aria-label="Ruota della fortuna"></canvas>
+<div id="res" aria-live="polite">Gira la ruota</div>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Vinti<b id="wn">0</b></span><span>Saldo sessione<b id="net">0</b></span></div>
+<div class="row" id="risk"></div>
+<div class="row"><button data-k="-10">−10</button><input id="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button data-k="10">+10</button><button data-k="h">½</button><button data-k="d">×2</button></div>
+<button id="go">GIRA</button>
+<div class="row"><button id="auto">Auto ×10</button><button id="tur">Turbo no</button><button id="snd">Audio sì</button></div>
+<div id="hist"></div>
+<p id="odds"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),T=Math.PI*2,S=T/50,cv=$('#cv'),x=cv.getContext('2d');
+const COL={0:'#2a2233',1.2:'#1d5fd1',1.5:'#0b8a4a',2:'#c0102b',3:'#d99000',5:'#7b2fd0',20:'#e0218a'};
+const RISK={Basso:[[0,12],[1.2,30],[1.5,8]],Medio:[[0,25],[1.5,14],[2,8],[3,2],[5,1]],Alto:[[0,46],[3,1],[5,1],[20,2]]};
+let cred=1000,risk='Medio',seg,ang=0,busy=false,auto=0,turbo=false,mute=false,net=0,hist=[],ac,flick=0;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v}catch(e){}
+const r2=n=>Math.round(n*100)/100,say=t=>$('#res').textContent=t;
+function tone(f,d=.05){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function build(){const l=RISK[risk].flatMap(([m,n])=>Array(n).fill(m));seg=l.map((_,i)=>l[(i*17)%50]);
+ $('#odds').innerHTML=RISK[risk].map(([m,n])=>m+'x: '+n+' su 50').join(' · ')+'<br>Ritorno teorico 96% a ogni livello di rischio.'}
+function circle(r,f,px=0,py=0){x.fillStyle=f;x.beginPath();x.arc(px,py,r,0,T);x.fill()}
+function draw(t=0){
+ x.clearRect(0,0,700,700);x.save();x.translate(350,355);
+ circle(342,'#3a1507');circle(332,'#d9ac52');circle(322,'#25080a');
+ for(let i=0;i<36;i++){const a=i*T/36,on=busy?(i+Math.floor(t/70))%3:i%2;x.shadowColor='#ffb52e';x.shadowBlur=on?22:0;circle(8,on?'#fff1b0':'#5a3f18',Math.cos(a)*307,Math.sin(a)*307)}
+ x.shadowBlur=0;x.save();x.rotate(ang);
+ seg.forEach((m,i)=>{x.fillStyle=COL[m];x.beginPath();x.moveTo(0,0);x.arc(0,0,290,i*S-S/2,i*S+S/2);x.fill();x.strokeStyle='#f6dc97';x.lineWidth=1.5;x.stroke();
+  x.save();x.rotate(i*S);x.fillStyle='#fff';x.font='bold 22px Georgia';x.textAlign='right';x.fillText(m+'x',278,8);x.restore();circle(4,'#fff3c0',Math.cos(i*S+S/2)*286,Math.sin(i*S+S/2)*286)});
+ x.restore();circle(112,'#d9ac52');circle(100,'#1a0508');x.fillStyle='#ffe29a';x.textAlign='center';x.font='34px Limelight,serif';x.fillText('ELYZAR',0,12);
+ x.translate(0,-300);x.rotate(-flick);x.fillStyle='#ff2a45';x.strokeStyle='#ffe29a';x.lineWidth=5;x.beginPath();x.moveTo(-28,-40);x.lineTo(28,-40);x.lineTo(0,34);x.closePath();x.fill();x.stroke();x.restore();
+}
+const stake=()=>Math.floor(+$('#amt').value)||0;
+function ui(){$('#cr').textContent=cred;$('#net').textContent=r2(net);$('#go').disabled=busy;$('#amt').disabled=busy;
+ document.querySelectorAll('#risk button,[data-k]').forEach(b=>b.disabled=busy);$('#auto').textContent=auto?'Ferma ('+auto+')':'Auto ×10';$('#auto').classList.toggle('on',auto>0)}
+function spin(){
+ if(busy)return;const v=stake();
+ if(v<1||v>cred){auto=0;say(cred<1?'Crediti demo ricaricati':'Puntata non valida');if(cred<1)cred=1000;ui();return}
+ busy=true;cred=r2(cred-v);net-=v;const u=new Uint32Array(1),max=Math.floor(4294967296/50)*50;do crypto.getRandomValues(u);while(u[0]>=max);
+ const i=u[0]%50,m=seg[i],win=r2(v*m);
+ // il risultato è deciso e salvato prima dell'animazione
+ try{localStorage.setItem('elyzar_demo',r2(cred+win))}catch(e){}
+ const goal=-Math.PI/2-i*S+(Math.random()-.5)*S*.7,a0=ang,delta=((goal-a0)%T+T)%T+T*(turbo?2:6),dur=turbo?1600:6000,t0=performance.now();let peg=0;
+ $('#res').className='';say('In gioco…');$('#wn').textContent=0;ui();
+ (function step(now){const p=Math.max(0,Math.min(1,(now-t0)/dur));ang=a0+delta*(1-Math.pow(1-p,4));
+  const k=Math.floor(ang/S);if(k!==peg){peg=k;flick=.35;tone(1100,.025)}flick*=.85;draw(now);
+  if(p<1)return requestAnimationFrame(step);
+  flick=0;busy=false;cred=r2(cred+win);net+=win;$('#wn').textContent=win;say(m+'x'+(win?' · +'+win:' · niente'));
+  hist.unshift(m);hist.length=Math.min(hist.length,12);$('#hist').innerHTML=hist.map(h=>`<i style="background:${COL[h]}">${h}x</i>`).join('');
+  if(m>1){$('#res').className='win';[0,1,2,3].forEach(n=>setTimeout(()=>tone(700+n*220,.2),n*110));if(m>=3)rain()}
+  draw();ui();if(auto&&--auto)setTimeout(spin,turbo?400:1200);ui()})(t0);
+}
+function rain(){for(let i=0;i<50;i++){const c=document.createElement('i');c.style.cssText=`position:fixed;z-index:9;top:-20px;left:${Math.random()*100}%;width:16px;height:16px;border-radius:50%;background:#f5b81c;border:2px solid #fff0a0;pointer-events:none`;document.body.appendChild(c);c.animate([{transform:'none'},{transform:`translateY(105vh) rotateY(900deg)`}],{duration:1200+Math.random()*1200,delay:Math.random()*400,fill:'forwards'}).onfinish=()=>c.remove()}}
+Object.keys(RISK).forEach(n=>{const b=document.createElement('button');b.textContent='Rischio '+n;b.classList.toggle('on',n==risk);b.onclick=()=>{if(busy)return;risk=n;[...$('#risk').children].forEach(c=>c.classList.toggle('on',c===b));build();draw()};$('#risk').appendChild(b)});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=stake();$('#amt').value=Math.max(1,Math.floor(k=='h'?v/2:k=='d'?v*2:v+ +k))});
+$('#go').onclick=spin;
+$('#auto').onclick=()=>{if(auto){auto=0;ui()}else if(!busy){auto=10;spin()}};
+$('#tur').onclick=e=>{turbo=!turbo;e.target.textContent=turbo?'Turbo sì':'Turbo no'};
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+setInterval(()=>{if(!busy)draw()},500);build();ui();draw();
+</script></body></html>
