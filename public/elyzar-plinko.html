@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Plinko</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 25%,#3b0f55,#150622 55%,#040108);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 32px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+canvas{width:100%;display:block;border:3px solid #d9ac52;border-radius:16px;background:#0b0414;box-shadow:0 0 24px #c7851f77}
+.row{display:flex;gap:5px;margin:7px 0;align-items:stretch}
+.row>span,label{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:15px;color:#fff}
+button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#1c0d2a;min-height:40px;flex:1;min-width:0;width:100%;text-align:center}
+input{font-size:17px}button{cursor:pointer}button.on{background:#7a5a10;box-shadow:0 0 12px #ffc030}button:disabled{opacity:.4}
+#go{width:100%;min-height:58px;border:3px solid #ffe29a;border-radius:30px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00;font-size:21px}
+#hist{height:26px;overflow:hidden}#hist i{flex:0 0 auto;font-style:normal;padding:5px 8px;border-radius:12px;color:#14080a}
+p{font:11px/1.6 Georgia,serif;opacity:.8}
+</style></head><body><main>
+<h1>PLINKO</h1>
+<canvas id="cv" width="700" height="700" aria-label="Tavola Plinko"></canvas>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Ultima vincita<b id="wn">0</b></span><span>Saldo<b id="net">0</b></span></div>
+<div class="row" id="risk"></div><div class="row" id="rows"></div>
+<div class="row"><button id="half">½</button><input id="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button id="dbl">×2</button></div>
+<button id="go">LANCIA</button>
+<div class="row"><button data-n="5">×5</button><button data-n="20">×20</button><button id="auto">Auto</button><button id="snd">Audio sì</button></div>
+<div class="row" id="hist"></div>
+<p id="info"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),x=$('#cv').getContext('2d');
+const RISK={Basso:[.5,8,3],Medio:[.3,30,4],Alto:[.15,170,5]};
+let cred=1000,risk='Medio',rows=12,mult=[],balls=[],pend=0,net=0,auto=false,queue=0,mute=false,ac,hist=[],flash={},glow={},last=0;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v}catch(e){}
+const r2=v=>Math.round(v*100)/100,stake=()=>Math.floor(+$('#amt').value)||0;
+const save=()=>{try{localStorage.setItem('elyzar_demo',r2(cred+pend))}catch(e){}};
+function tone(f,d=.04){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function build(){
+ const[f,H,p]=RISK[risk],prob=[];let c=1;for(let k=0;k<=rows;k++){prob.push(c/2**rows);c=c*(rows-k)/(k+1)}
+ const raw=prob.map((_,k)=>f+(H-f)*Math.pow(Math.abs(k-rows/2)/(rows/2),p)),E=raw.reduce((a,v,k)=>a+v*prob[k],0);
+ mult=raw.map(v=>Math.floor(v*97/E)/100);
+ const rtp=mult.reduce((a,v,k)=>a+v*prob[k],0)*100;
+ $('#info').textContent=`Ritorno teorico ${rtp.toFixed(1)}%. Il massimo ${mult[0]}x esce in media 1 volta ogni ${Math.round(1/(2*prob[0]))} palline.`;
+}
+const gap=()=>620/(rows+1),X=(i,r)=>350+(r-i/2)*gap(),Y=i=>60+i*(560/rows);
+const color=m=>m>=10?'#ff2a6d':m>=3?'#ff7a1a':m>=1?'#ffd23a':'#7a8cff';
+function circle(a,b,r,f){x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function drop(){
+ const v=stake();if(v<1||v>cred){auto=false;queue=0;if(cred<1&&!balls.length){cred=1000;save()}ui();return}
+ cred=r2(cred-v);net-=v;const bits=crypto.getRandomValues(new Uint8Array(rows)),path=[0];bits.forEach(b=>path.push(path.at(-1)+(b&1)));
+ const k=path[rows],win=r2(v*mult[k]);pend=r2(pend+win);save();balls.push({path,k,win,t:performance.now(),s:-1});ui()}
+function land(b){pend=r2(pend-b.win);cred=r2(cred+b.win);net+=b.win;flash[b.k]=performance.now();$('#wn').textContent=b.win;
+ hist.unshift(mult[b.k]);hist.length=Math.min(hist.length,11);$('#hist').innerHTML=hist.map(m=>`<i style="background:${color(m)}">${m}x</i>`).join('');
+ tone(mult[b.k]>=3?1300:mult[b.k]>=1?800:250,.2);save();ui()}
+function ui(){$('#cr').textContent=cred;$('#net').textContent=r2(net);const lock=balls.length>0||auto||queue>0;
+ document.querySelectorAll('#risk button,#rows button').forEach(b=>b.disabled=lock);$('#auto').classList.toggle('on',auto);$('#auto').textContent=auto||queue?'Ferma':'Auto'}
+function frame(now){
+ x.clearRect(0,0,700,700);
+ for(let i=0;i<30;i++){const on=balls.length?(i+Math.floor(now/70))%3:i%2;x.shadowColor='#ffb52e';x.shadowBlur=on?16:0;circle(20+i*22.8,18,5,on?'#fff1b0':'#5a3f18')}
+ x.shadowBlur=0;
+ for(let i=0;i<rows;i++)for(let r=0;r<=i;r++){const px=X(i,r),py=Y(i),lit=now-(glow[i+'-'+r]||-999)<180;x.shadowColor='#fff';x.shadowBlur=lit?18:0;circle(px,py,lit?8:rows>12?4:5,lit?'#fff':'#c9a4ff')}
+ x.shadowBlur=0;x.textAlign='center';x.font=`900 ${rows>12?13:17}px Georgia`;
+ mult.forEach((m,k)=>{const px=X(rows,k),w=gap()-3,h=now-(flash[k]||-999)<250?8:0;x.fillStyle=color(m);x.beginPath();x.roundRect?x.roundRect(px-w/2,632+h,w,44,7):x.rect(px-w/2,632+h,w,44);x.fill();x.fillStyle='#14080a';x.fillText(m,px,660+h)});
+ balls=balls.filter(b=>{
+  const u=Math.max(0,(now-b.t)/190),i=Math.floor(u),f=u-i;
+  if(i>=rows){land(b);return false}
+  if(i!==b.s){b.s=i;glow[i+'-'+b.path[i]]=now;tone(600+i*40)}
+  const ax=X(i,b.path[i]),bx=X(i+1,b.path[i+1]),py=Y(i)-12+(Y(i+1)-Y(i))*f*f-Math.sin(f*Math.PI)*18;
+  x.shadowColor='#ffb000';x.shadowBlur=20;circle(ax+(bx-ax)*f,py,rows>12?9:12,'#ffd23a');x.shadowBlur=0;return true});
+ if((auto||queue>0)&&now-last>320){last=now;if(queue>0)queue--;drop();if(!auto&&!queue)ui()}
+ requestAnimationFrame(frame)}
+function group(box,list,cur,label,set){list.forEach(v=>{const b=document.createElement('button');b.textContent=label(v);b.classList.toggle('on',v===cur);b.onclick=()=>{set(v);[...$(box).children].forEach(c=>c.classList.toggle('on',c===b));glow={};flash={};build()};$(box).appendChild(b)})}
+group('#risk',Object.keys(RISK),risk,v=>'Rischio '+v,v=>risk=v);
+group('#rows',[8,12,16],rows,v=>v+' file',v=>rows=v);
+$('#go').onclick=drop;
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{queue+=+b.dataset.n;ui()});
+$('#auto').onclick=()=>{if(auto||queue){auto=false;queue=0}else auto=true;ui()};
+$('#half').onclick=()=>$('#amt').value=Math.max(1,Math.floor(stake()/2));
+$('#dbl').onclick=()=>$('#amt').value=Math.max(1,stake()*2);
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+build();ui();requestAnimationFrame(frame);
+</script></body></html>
