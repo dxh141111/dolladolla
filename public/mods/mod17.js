@@ -16,7 +16,7 @@ const url=f=>`url("/covers/${f}.jpg?v=2")`;
 const metti=()=>{
  document.querySelectorAll("#lbRighe .lbArte, #gxList button").forEach(b=>{
   const f=M[(b.getAttribute("aria-label")||b.textContent).replace(/[^a-z0-9 -]/gi,"").trim().toLowerCase()];
-  if(!f||b.dataset.ez)return;b.dataset.ez=1;b.classList.add("cop");
+  if(!f||b.style.backgroundImage===url(f))return;b.classList.add("cop","art");
   b.style.setProperty("background-image",url(f),"important");b.style.setProperty("background-size","cover","important");
   b.style.setProperty("font-size","0","important");b.style.setProperty("aspect-ratio","1/1","important");
   b.querySelectorAll("i,svg").forEach(x=>x.style.display="none");
@@ -31,4 +31,4 @@ const metti=()=>{
  r.querySelectorAll(".lbBan").forEach(c=>{if(c.dataset.ez||c.querySelector("h3")?.textContent!=="Elyzar 777")return;c.dataset.ez=1;
   const i=c.firstElementChild;i.textContent="";i.style.background="center/cover "+url("elyzar-777");c.querySelector("p").textContent="Tre rulli, stile casinò."});
 };
-new MutationObserver(metti).observe(document.body,{childList:true,subtree:true});metti();}
+new MutationObserver(metti).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style"]});metti();}
