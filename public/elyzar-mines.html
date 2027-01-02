@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Mines</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 25%,#0b3a4a,#06141c 55%,#010406);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 34px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;border:3px solid #d9ac52;border-radius:18px;background:#071218;box-shadow:inset 0 0 0 1px #f6dc97,0 0 24px #c7851f55;perspective:700px}
+#grid button{aspect-ratio:1;border-radius:10px;border:1px solid #3f7f95;background:linear-gradient(145deg,#1f5a70,#0d2a36);box-shadow:0 4px 0 #04121a;font-size:30px;cursor:pointer}
+#grid .gem{background:radial-gradient(#fff3a0,#d99a10);animation:flip .35s;box-shadow:0 0 14px #ffc030}
+#grid .bomb{background:radial-gradient(#ff7a5a,#7a0512);animation:boom .5s}
+#grid .dim{opacity:.4}
+@keyframes flip{from{transform:rotateY(180deg) scale(1.2)}}@keyframes boom{40%{transform:scale(1.35)}}
+#grid.shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#res{min-height:46px;font:400 22px Limelight,serif;padding:10px;border:2px solid #d9ac52;border-radius:10px;background:#090305;margin:8px 0}
+.row{display:flex;gap:5px;margin:7px 0;align-items:stretch}
+.row>span,label{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:15px;color:#fff}
+.row button,input,select{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#0d222c;min-height:40px;flex:1;min-width:0;width:100%;text-align:center}
+input,select{font-size:16px}button:disabled{cursor:default}.row button{cursor:pointer}.row button:disabled{opacity:.4}
+#go{width:100%;min-height:58px;font:inherit;font-size:20px;border:3px solid #ffe29a;border-radius:30px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00;cursor:pointer}
+p{font:11px/1.6 Georgia,serif;opacity:.8}
+</style></head><body><main>
+<h1>MINES</h1>
+<div id="grid"></div>
+<div id="res" aria-live="polite">Scegli le mine e inizia</div>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Moltiplicatore<b id="mx"></b></span><span>Prossima<b id="nx"></b></span></div>
+<div class="row"><button id="half">½</button><input id="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button id="dbl">×2</button><label>Mine<select id="nm"></select></label></div>
+<button id="go"></button>
+<div class="row"><button id="rand">Casella a caso</button><button id="auto">Auto ×10</button><label>Caselle auto<input id="pk" type="number" inputmode="numeric" min="1" value="3"></label></div>
+<div class="row"><button id="snd">Audio sì</button></div>
+<p>Più mine, più alto il moltiplicatore e più facile perdere tutto. Ritorno teorico: 97%.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let cred=1000,g=null,show=null,mute=false,auto=0,tm,ac;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v;g=JSON.parse(localStorage.getItem('elyzar_mines'))}catch(e){}
+const r2=v=>Math.floor(v*100+1e-6)/100,stake=()=>Math.floor(+$('#amt').value)||0;
+const rnd=n=>{const a=new Uint32Array(1),max=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n};
+const save=()=>{try{localStorage.setItem('elyzar_demo',cred);g?localStorage.setItem('elyzar_mines',JSON.stringify(g)):localStorage.removeItem('elyzar_mines')}catch(e){}};
+function tone(f,d=.1,type='triangle'){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;q.gain.setValueAtTime(.12,t);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q).connect(ac.destination);o.start();o.stop(t+d)}
+const mult=(m,k)=>{if(!k)return 1;let v=.97;for(let i=0;i<k;i++)v*=(25-i)/(25-m-i);return r2(v)};
+const cells=[...Array(25)].map((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Casella '+(i+1));b.onclick=()=>{if(!auto)open(i)};$('#grid').appendChild(b);return b});
+for(let i=1;i<25;i++)$('#nm').add(new Option(i,i));$('#nm').value=g?g.m:3;
+function ui(){
+ const m=g?g.m:+$('#nm').value,k=g?g.open.length:0;
+ cells.forEach((b,i)=>{let c='',t='';
+  if(g&&g.open.includes(i)){c='gem';t='💎'}
+  else if(show){const mine=show.mines.includes(i),hit=show.open.includes(i);t=mine?'💣':'💎';c=mine?(i==show.boom?'bomb':'bomb dim'):hit?'gem':'gem dim'}
+  if(b.className!==c||b.textContent!==t){b.className=c;b.textContent=t}
+  b.disabled=!g||g.open.includes(i)});
+ $('#cr').textContent=r2(cred);$('#mx').textContent=mult(m,k).toFixed(2)+'x';$('#nx').textContent=k<25-m?mult(m,k+1).toFixed(2)+'x':'—';
+ $('#go').textContent=g?(k?'INCASSA '+r2(g.bet*mult(m,k)):'ANNULLA PUNTATA'):'INIZIA';$('#go').disabled=!!auto;
+ $('#amt').disabled=$('#nm').disabled=!!g||!!auto;$('#half').disabled=$('#dbl').disabled=!!g||!!auto;
+ $('#rand').disabled=!g||!!auto;$('#auto').textContent=auto?'Ferma ('+auto+')':'Auto ×10'}
+function start(){const v=stake(),m=+$('#nm').value;if(v<1||v>cred){$('#res').textContent='Puntata non valida';return false}
+ const all=[...Array(25).keys()];for(let i=24;i>0;i--){const j=rnd(i+1);[all[i],all[j]]=[all[j],all[i]]}
+ cred=r2(cred-v);g={bet:v,m,mines:all.slice(0,m),open:[]};show=null;$('#res').textContent='Trova le gemme';tone(700);save();ui();return true}
+function finish(text){show=g;g=null;$('#res').textContent=text;if(cred<1)cred=1000;save();ui()}
+function cash(){const k=g.open.length,w=k?r2(g.bet*mult(g.m,k)):g.bet;cred=r2(cred+w);if(k){tone(900,.15);setTimeout(()=>tone(1350,.3),100)}finish(k?'Incassati '+w+'!':'Puntata restituita')}
+function open(i){if(!g||g.open.includes(i))return;
+ if(g.mines.includes(i)){g.boom=i;tone(70,.6,'sawtooth');const el=$('#grid');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');return finish('BOOM! Persi '+g.bet)}
+ g.open.push(i);tone(600+g.open.length*70,.14);
+ if(g.open.length==25-g.m)return cash();
+ $('#res').textContent='Gemme: '+g.open.length;save();ui()}
+const pick=()=>{const free=cells.map((_,i)=>i).filter(i=>!g.open.includes(i));open(free[rnd(free.length)])};
+function autoStep(){if(!auto)return;
+ if(!g){if(!start()){auto=0;return ui()}}
+ const want=Math.min(Math.max(1,Math.floor(+$('#pk').value)||1),25-g.m);
+ if(g.open.length<want)pick();else cash();
+ if(!g){auto--;ui()}
+ if(auto)tm=setTimeout(autoStep,g?220:900)}
+$('#go').onclick=()=>{g?cash():start()};
+$('#rand').onclick=()=>{if(g)pick()};
+$('#auto').onclick=()=>{clearTimeout(tm);if(auto){auto=0;ui()}else{auto=10;ui();autoStep()}};
+$('#nm').onchange=()=>{show=null;ui()};
+$('#half').onclick=()=>$('#amt').value=Math.max(1,Math.floor(stake()/2));
+$('#dbl').onclick=()=>$('#amt').value=Math.max(1,stake()*2);
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+ui();
+</script></body></html>
