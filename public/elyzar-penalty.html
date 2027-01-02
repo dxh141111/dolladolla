@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Penalty</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 15%,#14532d,#07200f 55%,#010603);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 32px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+canvas{width:100%;display:block;border:3px solid #d9ac52;border-radius:16px;box-shadow:0 0 24px #c7851f77;cursor:pointer}
+#res{height:46px;line-height:42px;font:400 22px Limelight,serif;border:2px solid #d9ac52;border-radius:10px;background:#090305;margin:8px 0}
+#shots{display:flex;gap:4px;justify-content:center}
+#shots i{flex:1;font-style:normal;border:1px solid #a57c30;border-radius:6px;padding:4px 0;font-size:9px;background:#090305}#shots i.ok{background:#0b8a4a;color:#fff}
+.row{display:flex;gap:5px;margin:7px 0;align-items:stretch}
+.row>span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:15px;color:#fff}
+button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#0c2a17;min-height:40px;flex:1;min-width:0;text-align:center;cursor:pointer}
+input{font-size:16px}button.sel{background:#7a5a10;box-shadow:0 0 10px #ffc030}button:disabled{opacity:.4}
+#go{width:100%;min-height:58px;font-size:21px;border:3px solid #ffe29a;border-radius:30px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00}
+p{font:11px/1.6 Georgia,serif;opacity:.8}
+</style></head><body><main>
+<h1>PENALTY</h1>
+<canvas id="cv" width="700" height="480" aria-label="Porta: tocca un angolo per tirare"></canvas>
+<div id="res" aria-live="polite">Scegli la puntata e inizia</div>
+<div id="shots"></div>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Incasso<b id="cash">0</b></span><span>Serie record<b id="rec">0</b></span></div>
+<div class="row" id="diff"></div>
+<div class="row"><button id="half">½</button><input id="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button id="dbl">×2</button></div>
+<button id="go"></button>
+<div class="row"><button id="rand">Tiro a caso</button><button id="snd">Audio sì</button></div>
+<p id="info"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),x=cv.getContext('2d'),D={Facile:1,Medio:2,Difficile:3};
+const Z=[[140,115],[560,115],[350,140],[140,255],[560,255]];
+let cred=1000,d='Medio',g=null,rec=0,mute=false,ac,anim=null,busy=false;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v;g=JSON.parse(localStorage.getItem('elyzar_penalty'));if(g)d=g.d}catch(e){}
+const r2=v=>Math.floor(v*100+1e-6)/100,stake=()=>Math.floor(+$('#amt').value)||0;
+const rnd=n=>{const a=new Uint32Array(1),max=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n};
+const save=()=>{try{localStorage.setItem('elyzar_demo',cred);g?localStorage.setItem('elyzar_penalty',JSON.stringify(g)):localStorage.removeItem('elyzar_penalty')}catch(e){}};
+const mult=k=>k?r2(.97*Math.pow(5/(5-D[d]),k)):1;
+function tone(f,t=.15,type='triangle'){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),q=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.value=f;q.gain.setValueAtTime(.12,n);q.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(q).connect(ac.destination);o.start();o.stop(n+t)}
+function circle(a,b,r,f){x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function line(a,b,c,e,w,col){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(a,b);x.lineTo(c,e);x.stroke()}
+function draw(now){
+ x.fillStyle='#06120c';x.fillRect(0,0,700,480);
+ for(let i=0;i<40;i++){const on=busy?(i+Math.floor(now/70))%3:i%2;circle(12+i*17.4,18,4,on?'#fff1b0':'#5a3f18')}
+ for(let i=0;i<6;i++){x.fillStyle=i%2?'#14743a':'#0f6230';x.fillRect(0,310+i*29,700,29)}
+ for(let i=70;i<640;i+=32)line(i,55,i,310,1,'#ffffff33');for(let j=55;j<310;j+=32)line(60,j,640,j,1,'#ffffff33');
+ line(60,310,60,50,12,'#fff');line(60,50,640,50,12,'#fff');line(640,50,640,310,12,'#fff');
+ const p=anim?Math.min(1,(now-anim.t)/650):0,e=1-Math.pow(1-p,2);
+ if(g&&!anim)Z.forEach(([a,b])=>{x.strokeStyle='#ffd23a';x.lineWidth=4;x.beginPath();x.arc(a,b,30+Math.sin(now/220)*4,0,7);x.stroke();circle(a,b,7,'#ffd23a')});
+ let kx=350,ky=230,rot=0;
+ if(anim){const[a,b]=Z[anim.keep];kx=350+(a-350)*e*.85;ky=230+(b-220)*e*.7;rot=(a-350)/210*e*1.1;}
+ x.save();x.translate(kx,ky);x.rotate(rot);line(-14,40,-30,90,18,'#111');line(14,40,30,90,18,'#111');line(0,-20,0,40,44,'#e0a81f');
+ line(-18,-14,-66,-40+(anim?-20*e:30),15,'#e0a81f');line(18,-14,66,-40+(anim?-20*e:30),15,'#e0a81f');circle(-68,-42+(anim?-20*e:32),14,'#fff');circle(68,-42+(anim?-20*e:32),14,'#fff');circle(0,-48,22,'#e8b98a');x.restore();
+ let bx=350,by=430,r=24;if(anim){const[a,b]=Z[anim.shot],s=anim.save&&p>.7?(p-.7)/.3:0;bx=350+(a-350)*e;by=430+(b-430)*e-Math.sin(p*Math.PI)*40+s*150;r=24-e*8}
+ circle(bx,by,r,'#fff');circle(bx,by,r*.4,'#111');for(let i=0;i<5;i++){const a=i*1.256+(anim?p*12:0);circle(bx+Math.cos(a)*r*.75,by+Math.sin(a)*r*.75,r*.2,'#222')}
+ if(anim&&p>=1){x.textAlign='center';x.font='76px Limelight,serif';x.fillStyle=anim.save?'#ff5a6a':'#ffe45c';x.shadowColor='#000';x.shadowBlur=14;x.fillText(anim.save?'PARATA!':'GOL!',350,390);x.shadowBlur=0}
+ requestAnimationFrame(draw)}
+function ui(){const k=g?g.k:0;$('#cr').textContent=r2(cred);$('#cash').textContent=k?r2(g.bet*mult(k)):0;$('#rec').textContent=rec;
+ $('#go').textContent=g?(k?'INCASSA '+r2(g.bet*mult(k)):'ANNULLA PUNTATA'):'INIZIA';$('#go').disabled=busy;
+ $('#amt').disabled=$('#half').disabled=$('#dbl').disabled=!!g||busy;$('#rand').disabled=!g||busy;
+ document.querySelectorAll('#diff button').forEach(b=>{b.disabled=!!g||busy;b.classList.toggle('sel',b.textContent==d)});
+ $('#shots').innerHTML=[...Array(10)].map((_,i)=>`<i class="${i<k?'ok':''}">${mult(i+1)}x</i>`).join('');
+ $('#info').textContent=`Il portiere copre ${D[d]} zone su 5: segni nel ${100-D[d]*20}% dei tiri. Massimo 10 tiri. Ritorno teorico: 97%.`}
+function cash(){const w=g.k?r2(g.bet*mult(g.k)):g.bet;cred=r2(cred+w);$('#res').textContent=g.k?'Incassati '+w+'!':'Puntata restituita';if(g.k){tone(900);setTimeout(()=>tone(1350,.3),100)}g=null;anim=null;save();ui()}
+function shoot(i){if(!g||busy)return;busy=true;const all=[0,1,2,3,4];for(let j=4;j>0;j--){const q=rnd(j+1);[all[j],all[q]]=[all[q],all[j]]}
+ const cov=all.slice(0,D[d]),saved=cov.includes(i),bet=g.bet;
+ if(saved)g=null;else g.k++;save();
+ anim={shot:i,cov,save:saved,keep:saved?i:cov[0],t:performance.now()};$('#res').textContent='Tiro…';tone(180,.1);
+ setTimeout(()=>{busy=false;if(saved){$('#res').textContent='Parata! Persi '+bet;tone(80,.5,'sawtooth');if(cred<1){cred=1000;save()}ui()}
+  else{rec=Math.max(rec,g.k);$('#res').textContent='GOL! Serie '+g.k;[0,1,2].forEach(n=>setTimeout(()=>tone(600+n*250),n*90));if(g.k==10)return cash();ui();setTimeout(()=>{if(!busy)anim=null},900)}},700);ui()}
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),a=(e.clientX-r.left)*700/r.width,b=(e.clientY-r.top)*480/r.height;const i=Z.findIndex(([p,q])=>Math.hypot(a-p,b-q)<75);if(i>=0)shoot(i)};
+$('#rand').onclick=()=>shoot(rnd(5));
+$('#go').onclick=()=>{if(busy)return;if(g)return cash();const v=stake();if(v<1||v>cred){$('#res').textContent='Puntata non valida';return}cred=r2(cred-v);g={d,bet:v,k:0};anim=null;$('#res').textContent='Tocca un bersaglio';tone(700);save();ui()};
+Object.keys(D).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{d=n;anim=null;ui()};$('#diff').appendChild(b)});
+$('#half').onclick=()=>$('#amt').value=Math.max(1,Math.floor(stake()/2));
+$('#dbl').onclick=()=>$('#amt').value=Math.max(1,stake()*2);
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+ui();requestAnimationFrame(draw);
+</script></body></html>
