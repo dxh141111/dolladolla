@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HE SAYS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 20%,#3a2405,#140a02 55%,#030200);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 34px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+.stage{position:relative;height:200px;border:3px solid #d9ac52;border-radius:100px/60px;background:radial-gradient(#11804a,#05351f);box-shadow:inset 0 0 40px #000,0 0 24px #c7851f66;perspective:600px;overflow:hidden;display:flex;justify-content:center;align-items:center;gap:50px}
+.die{width:70px;height:70px;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.8,.25,1);transform:rotateX(-20deg) rotateY(25deg)}
+.f{position:absolute;inset:0;border-radius:12px;background:linear-gradient(135deg,#fff6cf,#e0a81f);border:2px solid #fff0a8;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px}
+.f i{width:13px;height:13px;border-radius:50%;background:#200e00;place-self:center}
+.cup{position:absolute;width:190px;height:180px;border-radius:24px 24px 60px 60px;background:linear-gradient(90deg,#050304,#3a2a2e 45%,#050304);border:4px solid #d9ac52;top:10px;transform:translateY(-240px);z-index:2}
+.shake .cup{animation:shake 1s ease-in-out}@keyframes shake{0%{transform:translateY(-240px)}15%,75%{transform:translateY(0) rotate(-7deg)}30%,60%{transform:translateY(-6px) rotate(8deg)}45%{transform:translateY(0) rotate(-9deg)}100%{transform:translateY(-240px)}}
+#res{height:46px;line-height:42px;font:400 22px Limelight,serif;border:2px solid #d9ac52;border-radius:10px;background:#090305;margin:8px 0}
+#res.win{animation:fl .3s steps(1) 10}@keyframes fl{50%{background:#c9961f;color:#1a0208}}
+.row{display:flex;gap:5px;margin:6px 0;align-items:stretch}
+.row>span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:15px;color:#fff}
+.g{display:grid;gap:4px;margin:4px 0}
+button{font:inherit;color:#fff;cursor:pointer;border:1px solid #a57c30;border-radius:8px;background:#1c1206;min-height:42px;flex:1;position:relative}
+button small{display:block;font-size:10px;color:#ffe29a}button:disabled{opacity:.4}
+button.hit{box-shadow:0 0 0 3px #ffe45c,0 0 16px #ffc030;background:#7a5a10}
+em{position:absolute;right:-2px;top:-5px;min-width:22px;height:22px;line-height:18px;border-radius:50%;border:2px dashed #fff;background:#c0102b;font:900 9px sans-serif;font-style:normal}
+.chip{flex:0 0 46px;height:46px;border-radius:50%;border:4px dashed #fff}.chip.on{box-shadow:0 0 14px 4px #ffc030;transform:scale(1.12)}
+#go{width:100%;min-height:58px;border:3px solid #ffe29a;border-radius:30px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00;font-size:21px}
+#hist{height:24px;overflow:hidden;justify-content:center}#hist i{font-style:normal;padding:4px 8px;border-radius:12px;background:#3a2a10;color:#fff}
+p{font:11px/1.6 Georgia,serif;opacity:.8;margin-top:6px}
+</style></head><body><main>
+<h1>HE SAYS</h1>
+<div class="stage" id="stage"><div class="cup"></div><div class="die"></div><div class="die"></div></div>
+<div id="res" aria-live="polite">Punta e lancia</div>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Puntata<b id="tb"></b></span><span>Vinti<b id="wn">0</b></span></div>
+<div class="g" id="main" style="grid-template-columns:repeat(3,1fr)"></div>
+<div class="g" id="sums" style="grid-template-columns:repeat(6,1fr)"></div>
+<div class="row" id="chips" style="justify-content:center"></div>
+<div class="row" id="act"></div>
+<button id="go">LANCIA</button>
+<div class="row" id="hist"></div>
+<p>I pulsanti numerati puntano sulla somma esatta. Puoi coprire più esiti. Ritorno teorico: 97%.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let cred=1000,bets={},last={},chip=10,busy=false,turbo=false,mute=false,ac,hist=[],spin=0;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v}catch(e){}
+function tone(f,d=.08){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+// dadi: facce e puntini
+const PIPS=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],FACE=['','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'],SHOW=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+const dice=[...document.querySelectorAll('.die')];
+dice.forEach(d=>d.innerHTML=PIPS.map((p,i)=>`<div class="f" style="transform:${FACE[i]} translateZ(35px)">${[...Array(9)].map((_,k)=>p.includes(k)?'<i></i>':'<span></span>').join('')}</div>`).join(''));
+const total=()=>Object.values(bets).reduce((a,v)=>a+v,0),r2=v=>Math.round(v*100)/100;
+const all=[];for(let a=1;a<7;a++)for(let b=1;b<7;b++)all.push([a,b]);
+const spots={};
+function spot(box,key,label,ok){const m=Math.floor(97*36/all.filter(([a,b])=>ok(a+b,a,b)).length)/100,el=document.createElement('button');$(box).appendChild(el);
+ el.innerHTML=`${label}<small>${m}x</small>`;el.onclick=()=>add({[key]:chip});spots[key]={el,ok,m}}
+spot('#main','u','SOTTO 7',s=>s<7);spot('#main','s','SETTE',s=>s==7);spot('#main','o','SOPRA 7',s=>s>7);
+spot('#main','e','PARI',s=>s%2==0);spot('#main','d','DOPPIO',(s,a,b)=>a==b);spot('#main','p','DISPARI',s=>s%2==1);
+[2,3,4,5,6,8,9,10,11,12].forEach(n=>spot('#sums','n'+n,n,s=>s==n));
+function add(list){if(busy)return;const need=Object.values(list).reduce((a,v)=>a+v,0);if(!need)return;if(total()+need>cred){$('#res').textContent='Crediti insufficienti';return}for(const k in list)bets[k]=(bets[k]||0)+list[k];tone(900,.04);ui()}
+function ui(){$('#cr').textContent=cred;$('#tb').textContent=total();$('#go').disabled=busy||!total();
+ for(const k in spots){const el=spots[k].el;el.querySelector('em')?.remove();if(bets[k])el.insertAdjacentHTML('beforeend',`<em>${bets[k]}</em>`)}}
+function btn(box,t,f,cls=''){const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);b.className=cls;$(box).appendChild(b);return b}
+[[1,'#666'],[10,'#b3102b'],[25,'#0b7a43'],[100,'#111'],[500,'#6d28d9']].forEach(([v,c])=>btn('#chips',v,b=>{chip=v;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))},'chip'+(v==chip?' on':'')).style.background=c);
+btn('#act','Pulisci',()=>{if(!busy){bets={};ui()}});
+btn('#act','Ripeti',()=>{if(!total())add(last)});
+btn('#act','×2',()=>add({...bets}));
+btn('#act','Turbo no',b=>{turbo=!turbo;b.textContent=turbo?'Turbo sì':'Turbo no'});
+btn('#act','Audio sì',b=>{mute=!mute;b.textContent=mute?'Audio no':'Audio sì'});
+const rnd=()=>{const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4294967292);return a[0]%6+1};
+$('#go').onclick=()=>{
+ if(busy||!total())return;busy=true;const a=rnd(),b=rnd(),s=a+b,stake=total();let win=0;
+ for(const k in bets)if(spots[k].ok(s,a,b))win+=bets[k]*spots[k].m;
+ win=r2(win);cred=r2(cred-stake);
+ try{localStorage.setItem('elyzar_demo',r2(cred+win))}catch(e){}
+ for(const k in spots)spots[k].el.classList.remove('hit');
+ $('#res').className='';$('#res').textContent='Lui agita…';$('#wn').textContent=0;ui();
+ const T=turbo?0:1000;
+ if(T){const st=$('#stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');for(let i=0;i<8;i++)setTimeout(()=>tone(250+Math.random()*300,.05),150+i*80)}
+ spin++;
+ setTimeout(()=>dice.forEach((d,i)=>{const[x,y]=SHOW[(i?b:a)-1];d.style.transitionDuration=turbo?'.4s':'1.4s';d.style.transform=`rotateX(${x+spin*(720+i*360)}deg) rotateY(${y+spin*720}deg)`}),T*.7);
+ setTimeout(()=>{
+  cred=r2(cred+win);last=bets;bets={};busy=false;
+  for(const k in spots)if(spots[k].ok(s,a,b))spots[k].el.classList.add('hit');
+  $('#res').textContent=`${a} + ${b} = ${s}`+(win?' · +'+win:'');$('#wn').textContent=win;
+  if(win){$('#res').className='win';[0,1,2,3].forEach(i=>setTimeout(()=>tone(700+i*220,.18),i*100))}
+  hist.unshift(s);hist.length=Math.min(hist.length,11);$('#hist').innerHTML=hist.map(v=>`<i>${v}</i>`).join('');
+  if(cred<1){cred=1000;try{localStorage.setItem('elyzar_demo',cred)}catch(e){}}
+  ui();
+ },T*.7+(turbo?450:1450));
+};
+ui();
+</script></body></html>
