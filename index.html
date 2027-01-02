@@ -1193,6 +1193,22 @@ button{transition:transform .1s,filter .1s}button:active{transform:scale(.95);fi
 #sDlg{width:min(460px,94vw);max-height:85vh;border:2px solid #c5a65e;border-radius:16px;background:#0f0f0f;color:#fff;padding:14px}
 #sDlg::backdrop{background:#000c}
 </style>
+<style>#s7{display:none!important}
+#ez7{position:fixed;inset:0;z-index:2147483647;background:#050102}
+#ez7 iframe{width:100%;height:100%;border:0}
+#ez7 button{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:40px;height:40px;border-radius:50%;border:2px solid #d9ac52;background:#1a0208;color:#ffe9ad;font-size:20px}</style>
+<script>
+/* Nuova slot ELYZAR 777: intercetta i click prima delle vecchie versioni */
+addEventListener("click",e=>{
+ const b=e.target.closest?.("#lbNav button, .lbArte, #gxList button");if(!b)return;
+ if(!(b.getAttribute("aria-label")==="Elyzar 777"||b===document.querySelector("#lbNav button")||(b.closest("#gxList")&&b.textContent.includes("Elyzar 777"))))return;
+ e.stopImmediatePropagation();e.preventDefault();
+ const d=document.createElement("div");d.id="ez7";
+ d.innerHTML='<iframe src="/elyzar-777.html" title="ELYZAR 777" allow="autoplay"></iframe><button aria-label="Chiudi">✕</button>';
+ d.querySelector("button").onclick=()=>{d.remove();window.punti=window.punti};
+ document.body.appendChild(d);
+},true);
+</script>
 <script>
 window.stile=css=>document.head.appendChild(document.createElement("style")).textContent=css;
 for(let n=1;n<=14;n++){const s=document.createElement("script");s.async=false;s.src="/mods/mod"+n+".js?v="+Date.now();s.onerror=()=>s.remove();document.body.appendChild(s)}
