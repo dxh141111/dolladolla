@@ -3,10 +3,14 @@ document.head.appendChild(document.createElement('style')).textContent="#s7{disp
 /* Nuova slot ELYZAR 777: intercetta i click prima delle vecchie versioni */
 addEventListener("click",e=>{
  const b=e.target.closest?.("#lbNav button, .lbArte, #gxList button");if(!b)return;
- if(!(b.getAttribute("aria-label")==="Elyzar 777"||b===document.querySelector("#lbNav button")||(b.closest("#gxList")&&b.textContent.includes("Elyzar 777"))))return;
+ let pausa=0;try{pausa=+localStorage.getItem("elyzar_pausa")}catch{}
+ if(pausa>Date.now())return;
+ const nome=b.getAttribute("aria-label")||b.textContent.replace(/[^a-z0-9 ]/gi,"").trim();
+ const page=nome==="Roulette"?"elyzar-roulette":(nome==="Elyzar 777"||b===document.querySelector("#lbNav button"))?"elyzar-777":null;
+ if(!page)return;
  e.stopImmediatePropagation();e.preventDefault();
  const d=document.createElement("div");d.id="ez7";
- d.innerHTML='<iframe src="/elyzar-777.html" title="ELYZAR 777" allow="autoplay"></iframe><button aria-label="Chiudi">✕</button>';
+ d.innerHTML='<iframe src="/'+page+'.html" title="ELYZAR" allow="autoplay"></iframe><button aria-label="Chiudi">✕</button>';
  d.querySelector("button").onclick=()=>{d.remove();window.punti=window.punti};
  document.body.appendChild(d);
 },true);
