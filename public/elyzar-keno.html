@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Keno</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 20%,#102a6b,#0a1230 55%,#02030a);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 34px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:8px;border:3px solid #d9ac52;border-radius:16px;background:#070d24;box-shadow:inset 0 0 0 1px #f6dc97,0 0 24px #c7851f55}
+#grid button{aspect-ratio:1;border-radius:50%;border:1px solid #4a63b0;background:radial-gradient(circle at 35% 30%,#33509f,#101c45);color:#fff;font:bold 14px Georgia,serif;cursor:pointer}
+#grid .pick{background:radial-gradient(circle at 35% 30%,#d58bff,#5b15a8);border-color:#fff}
+#grid .out{background:#2b0a12;border-color:#ff4d63;color:#ff9aa6;animation:pop .3s}
+#grid .hit{background:radial-gradient(circle at 35% 30%,#fff6b0,#d99a10);color:#240d00;box-shadow:0 0 14px 3px #ffc030;animation:pop .45s}
+@keyframes pop{from{transform:scale(1.8) rotate(180deg)}}
+#res{height:46px;line-height:42px;font:400 21px Limelight,serif;border:2px solid #d9ac52;border-radius:10px;background:#090305;margin:8px 0}
+#res.win{animation:fl .3s steps(1) 10}@keyframes fl{50%{background:#c9961f;color:#1a0208}}
+#pay{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+#pay span{border:1px solid #a57c30;border-radius:7px;padding:4px 6px;background:#090305;font-size:11px}#pay span.on{background:#ffd23a;color:#240d00}
+.row{display:flex;gap:5px;margin:7px 0;align-items:stretch}
+.row>span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:15px;color:#fff}
+.row button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#101a3c;min-height:40px;flex:1;min-width:0;text-align:center;cursor:pointer}
+input{font-size:16px}.row button.sel{background:#7a5a10;box-shadow:0 0 10px #ffc030}button:disabled{opacity:.6}
+#go{width:100%;min-height:58px;font:inherit;font-size:21px;border:3px solid #ffe29a;border-radius:30px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00;cursor:pointer}
+p{font:11px/1.6 Georgia,serif;opacity:.8;margin-top:6px}
+</style></head><body><main>
+<h1>KENO</h1>
+<div id="grid"></div>
+<div id="res" aria-live="polite">Scegli da 1 a 10 numeri</div>
+<div id="pay"></div>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Vinti<b id="wn">0</b></span><span>Presi<b id="ht">0</b></span></div>
+<div class="row" id="risk"></div>
+<div class="row"><button id="quick">A caso</button><button id="clear">Pulisci</button></div>
+<div class="row"><button id="half">½</button><input id="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button id="dbl">×2</button></div>
+<button id="go">ESTRAI</button>
+<div class="row"><button id="auto">Auto ×10</button><button id="tur">Turbo no</button><button id="snd">Audio sì</button></div>
+<p id="info"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),RISK={Basso:2.2,Medio:4,Alto:9};
+let cred=1000,picks=new Set(),risk='Medio',pays=[],busy=false,auto=0,turbo=false,mute=false,ac,drawn=0,freq=Array(41).fill(0);
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v}catch(e){}
+const r2=v=>Math.floor(v*100+1e-6)/100,stake=()=>Math.floor(+$('#amt').value)||0;
+const rnd=n=>{const a=new Uint32Array(1),max=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n};
+const C=(n,k)=>{if(k<0||k>n)return 0;let v=1;for(let i=1;i<=k;i++)v=v*(n-k+i)/i;return v};
+function tone(f,d=.08){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function table(){const n=picks.size;if(!n){pays=[];$('#pay').innerHTML='';$('#info').textContent='40 numeri, 10 estratti.';return}
+ const prob=[...Array(n+1)].map((_,h)=>C(n,h)*C(40-n,10-h)/C(40,10)),min=Math.max(1,Math.round(n*.35));
+ const raw=prob.map((_,h)=>h<min?0:Math.pow(RISK[risk],h-min)),E=raw.reduce((a,v,h)=>a+v*prob[h],0);
+ pays=raw.map(v=>Math.min(1000,r2(v*.96/E)));
+ $('#pay').innerHTML=pays.map((m,h)=>`<span>${h} presi<br>${m}x</span>`).join('');
+ $('#info').textContent=`Ritorno teorico ${(pays.reduce((a,m,h)=>a+m*prob[h],0)*100).toFixed(1)}%. Prendere tutti e ${n}: 1 volta ogni ${Math.round(1/prob[n]).toLocaleString('it')} estrazioni.`}
+const cells=[...Array(40)].map((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>{if(busy||auto)return;const n=i+1;if(picks.has(n))picks.delete(n);else if(picks.size<10){picks.add(n);tone(700+picks.size*50)}reset()};$('#grid').appendChild(b);return b});
+function reset(){cells.forEach((b,i)=>b.className=picks.has(i+1)?'pick':'');$('#ht').textContent=0;table();ui()}
+function ui(){$('#cr').textContent=r2(cred);$('#go').disabled=busy||!!auto||!picks.size;
+ ['quick','clear','half','dbl','amt'].forEach(i=>$('#'+i).disabled=busy||!!auto);
+ document.querySelectorAll('#risk button').forEach(b=>{b.disabled=busy||!!auto;b.classList.toggle('sel',b.textContent==risk)});
+ $('#auto').textContent=auto?'Ferma ('+auto+')':'Auto ×10'}
+function play(){
+ const v=stake();if(busy||!picks.size)return;if(v<1||v>cred){auto=0;$('#res').textContent='Puntata non valida';if(cred<1)cred=1000;ui();return}
+ busy=true;cred=r2(cred-v);
+ const pool=[...Array(40)].map((_,i)=>i+1);for(let i=0;i<10;i++){const j=i+rnd(40-i);[pool[i],pool[j]]=[pool[j],pool[i]]}
+ const out=pool.slice(0,10),hits=out.filter(n=>picks.has(n)).length,m=pays[hits],win=r2(v*m);
+ try{localStorage.setItem('elyzar_demo',r2(cred+win))}catch(e){}
+ reset();$('#res').className='';$('#res').textContent='Estrazione…';$('#wn').textContent=0;let i=0,h=0;
+ (function next(){
+  if(i<10){const n=out[i++],ok=picks.has(n);cells[n-1].className=ok?'hit':'out';freq[n]++;if(ok){h++;$('#ht').textContent=h;tone(900+h*120,.2)}else tone(300,.05);return setTimeout(next,turbo?50:260)}
+  busy=false;cred=r2(cred+win);drawn++;$('#wn').textContent=win;$('#res').textContent=hits+' presi · '+(win?'+'+win:'niente');
+  $('#pay').children[hits].classList.add('on');
+  if(m>1){$('#res').className='win';[0,1,2,3].forEach(k=>setTimeout(()=>tone(700+k*220,.18),k*100))}
+  const top=pool.slice().sort((a,b)=>freq[b]-freq[a]||a-b).slice(0,5);
+  $('#info').textContent=$('#info').textContent.split(' Più estratti')[0]+` Più estratti in ${drawn} giri: ${top.join(', ')}. Ogni estrazione è indipendente.`;
+  if(auto&&--auto)setTimeout(()=>{if(auto)play()},turbo?300:1200);ui()
+ })();ui()}
+Object.keys(RISK).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{risk=n;reset()};$('#risk').appendChild(b)});
+$('#quick').onclick=()=>{const want=picks.size||5;picks=new Set();while(picks.size<want)picks.add(rnd(40)+1);tone(900);reset()};
+$('#clear').onclick=()=>{picks=new Set();reset()};
+$('#go').onclick=play;
+$('#auto').onclick=()=>{if(auto){auto=0;ui()}else if(!busy&&picks.size){auto=10;play()}};
+$('#half').onclick=()=>$('#amt').value=Math.max(1,Math.floor(stake()/2));
+$('#dbl').onclick=()=>$('#amt').value=Math.max(1,stake()*2);
+$('#tur').onclick=e=>{turbo=!turbo;e.target.textContent=turbo?'Turbo sì':'Turbo no'};
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+reset();
+</script></body></html>
