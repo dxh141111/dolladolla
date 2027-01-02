@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Limbo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 20%,#3a2805,#120b02 55%,#030200);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 32px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+canvas{width:100%;display:block;border:3px solid #d9ac52;border-radius:16px;box-shadow:0 0 24px #c7851f77}
+#hist{display:flex;gap:4px;overflow:hidden;height:26px;margin:6px 0}
+#hist i{flex:0 0 auto;font-style:normal;padding:5px 9px;border-radius:13px;color:#fff;background:#3a2a2a}#hist i.w{background:#0b8a4a}
+.row{display:flex;gap:6px;margin:7px 0;align-items:stretch}
+.row>span,label{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:15px;color:#fff}
+button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:8px;background:#1c1206;min-height:40px;flex:1;min-width:0;width:100%;text-align:center}
+input{font-size:17px}button{cursor:pointer}button.on{background:#7a5a10;box-shadow:0 0 12px #ffc030}button:disabled{opacity:.4}
+#go{width:100%;min-height:60px;border:3px solid #ffe29a;border-radius:32px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00;font-size:22px;box-shadow:0 0 18px #ffb000aa}
+p{font:11px/1.6 Georgia,serif;opacity:.8;margin-top:8px}
+</style></head><body><main>
+<h1>LIMBO</h1>
+<div id="hist"></div>
+<canvas id="cv" width="700" height="460" aria-label="Razzo"></canvas>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Probabilità<b id="pr"></b></span><span>Vincita<b id="py"></b></span></div>
+<div class="row"><label>Puntata<input id="amt" type="number" inputmode="numeric" min="1" value="10"></label><label>Obiettivo x<input id="tg" type="number" inputmode="decimal" min="1.01" max="1000" step="0.1" value="2"></label></div>
+<div class="row" id="quick"></div>
+<div class="row" id="pres"></div>
+<button id="go">LANCIA</button>
+<div class="row"><label>Giri auto<input id="n" type="number" inputmode="numeric" min="1" value="10"></label><label>Stop a vincita<input id="sw" type="number" inputmode="numeric" placeholder="off"></label><label>Stop a perdita<input id="sl" type="number" inputmode="numeric" placeholder="off"></label></div>
+<div class="row"><button id="auto">Auto</button><button id="tur">Turbo no</button><button id="snd">Audio sì</button></div>
+<div class="row"><span>Giri<b id="sg">0</b></span><span>Vinti<b id="sv">0</b></span><span>Saldo<b id="sn">0</b></span><span>Massimo<b id="sm">—</b></span></div>
+<p>Vinci se il razzo raggiunge il tuo obiettivo. Ogni lancio è indipendente. Ritorno teorico: 97%.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),x=$('#cv').getContext('2d');
+let cred=1000,busy=false,auto=0,turbo=false,mute=false,ac,hist=[],n=0,wins=0,net=0,aNet=0,top=0,view={m:1,state:'idle',t:1},parts=[];
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v}catch(e){}
+const r2=v=>Math.round(v*100)/100,stake=()=>Math.floor(+$('#amt').value)||0,target=()=>Math.floor((+$('#tg').value||0)*100)/100;
+function tone(f,d=.06,type='triangle'){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function btn(box,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;$(box).appendChild(b);return b}
+[['½',v=>v/2],['×2',v=>v*2],['Min',()=>1],['Max',()=>cred]].forEach(([t,f])=>btn('#quick',t,()=>{if(!busy){$('#amt').value=Math.max(1,Math.floor(f(stake())));ui()}}));
+[1.5,2,5,10,50,100].forEach(v=>btn('#pres',v+'x',()=>{if(!busy){$('#tg').value=v;ui()}}));
+function ui(){const t=target(),ok=t>=1.01&&t<=1000;
+ $('#cr').textContent=cred;$('#pr').textContent=ok?(97/t).toFixed(2)+'%':'—';$('#py').textContent=ok?r2(stake()*t):'—';
+ $('#go').disabled=busy||!!auto;$('#amt').disabled=$('#tg').disabled=busy||!!auto;
+ $('#auto').textContent=auto?'Ferma ('+auto+')':'Auto';$('#auto').classList.toggle('on',auto>0);
+ $('#sg').textContent=n;$('#sv').textContent=wins;$('#sn').textContent=r2(net);$('#sm').textContent=top?top.toFixed(2)+'x':'—'}
+const stars=[...Array(80)].map(()=>[Math.random()*700,Math.random()*460,Math.random()*2.4+.5]);
+function draw(now=0){
+ const{m,state,t}=view,fly=state=='fly';
+ const g=x.createLinearGradient(0,0,0,460);g.addColorStop(0,'#05040f');g.addColorStop(1,state=='win'?'#0a4a28':state=='lose'?'#4a0a12':'#241a06');x.fillStyle=g;x.fillRect(0,0,700,460);
+ x.fillStyle='#ffe9ad';stars.forEach(([sx,sy,r])=>x.fillRect(sx,(sy+(fly?now*r*.5:0))%460,r,fly?r*9:r));
+ for(let i=0;i<24;i++){const on=fly?(i+Math.floor(now/70))%3:i%2;x.shadowColor='#ffb52e';x.shadowBlur=on?18:0;x.fillStyle=on?'#fff1b0':'#5a3f18';x.beginPath();x.arc(15+i*29.1,446,6,0,7);x.fill()}
+ const h=Math.min(1,Math.log(m)/Math.log(Math.max(t,2))),rx=560+(fly?Math.random()*5:0),ry=370-h*270;
+ x.shadowBlur=0;
+ if(state!='lose'){x.save();x.translate(rx,ry);x.rotate(.5);
+  if(fly||state=='win'){x.fillStyle='#ffb000';x.shadowColor='#ff5a1f';x.shadowBlur=30;x.beginPath();x.moveTo(-16,40);x.lineTo(0,100+Math.random()*40);x.lineTo(16,40);x.fill();x.shadowBlur=0}
+  x.fillStyle='#c0102b';x.beginPath();x.moveTo(-22,10);x.lineTo(-44,48);x.lineTo(44,48);x.lineTo(22,10);x.fill();
+  x.fillStyle='#f4efe4';x.beginPath();x.ellipse(0,0,24,52,0,0,7);x.fill();x.fillStyle='#c0102b';x.beginPath();x.moveTo(-17,-36);x.quadraticCurveTo(0,-80,17,-36);x.fill();
+  x.fillStyle='#1d5fd1';x.strokeStyle='#d9ac52';x.lineWidth=5;x.beginPath();x.arc(0,-8,11,0,7);x.fill();x.stroke();x.restore()}
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l-=.015;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+ x.textAlign='center';x.shadowColor='#000';x.shadowBlur=14;x.fillStyle=state=='win'?'#6dffac':state=='lose'?'#ff5a6a':'#fff';x.font='100px Limelight,serif';x.fillText(m.toFixed(2)+'x',300,230);
+ x.font='30px Limelight,serif';x.fillStyle='#ffe29a';x.fillText('OBIETTIVO '+t.toFixed(2)+'x',300,285);x.shadowBlur=0;
+}
+function launch(){
+ if(busy)return;const v=stake(),t=target();
+ if(v<1||v>cred||t<1.01||t>1000){auto=0;if(cred<1)cred=1000;ui();return}
+ busy=true;cred=r2(cred-v);
+ const u=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,res=Math.max(1,Math.floor(97/(1-u))/100),win=res>=t,pay=win?r2(v*t):0;
+ try{localStorage.setItem('elyzar_demo',r2(cred+pay))}catch(e){}
+ const dur=turbo?350:1800,t0=performance.now();let last=0;view={m:1,state:'fly',t};ui();
+ (function step(now){const p=Math.max(0,Math.min(1,(now-t0)/dur));view.m=Math.floor(Math.pow(res,p*p)*100)/100;
+  if(now-last>90){last=now;tone(200+p*900,.05)}
+  if(p<1){draw(now);return requestAnimationFrame(step)}
+  view.m=res;view.state=win?'win':'lose';cred=r2(cred+pay);n++;net+=pay-v;aNet+=pay-v;if(win)wins++;top=Math.max(top,res);
+  parts=[...Array(70)].map(()=>({x:win?300:560,y:win?200:370-Math.min(1,Math.log(res)/Math.log(Math.max(t,2)))*270,vx:Math.random()*14-7,vy:Math.random()*12-8,l:1,r:3+Math.random()*6,c:win?['#ffd23a','#fff0a0','#6dffac'][Math.random()*3|0]:['#ff4d1a','#ffb000','#777'][Math.random()*3|0]}));
+  win?[0,1,2].forEach(i=>setTimeout(()=>tone(800+i*300,.18),i*100)):tone(90,.4,'sawtooth');
+  hist.unshift([res,win]);hist.length=Math.min(hist.length,12);$('#hist').innerHTML=hist.map(([r,w])=>`<i class="${w?'w':''}">${r.toFixed(2)}x</i>`).join('');
+  busy=false;
+  if(auto){auto--;const sw=+$('#sw').value,sl=+$('#sl').value;if((sw&&aNet>=sw)||(sl&&aNet<=-sl))auto=0;if(auto)setTimeout(()=>{if(auto)launch()},turbo?250:900)}
+  ui();(function fx(){if(busy)return;draw();if(parts.length)requestAnimationFrame(fx)})()})(t0);
+}
+$('#go').onclick=launch;
+$('#auto').onclick=()=>{if(auto){auto=0;ui()}else if(!busy){auto=Math.max(1,Math.floor(+$('#n').value)||10);aNet=0;launch()}};
+$('#tur').onclick=e=>{turbo=!turbo;e.target.textContent=turbo?'Turbo sì':'Turbo no'};
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+$('#amt').oninput=ui;$('#tg').oninput=()=>{if(target()>=1.01)view={m:1,state:'idle',t:target()};ui();draw()};
+ui();draw();
+</script></body></html>
