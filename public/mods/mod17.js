@@ -6,7 +6,7 @@ addEventListener("click",e=>{
  let pausa=0;try{pausa=+localStorage.getItem("elyzar_pausa")}catch{}
  if(pausa>Date.now())return;
  const nome=b.getAttribute("aria-label")||b.textContent.replace(/[^a-z0-9 ]/gi,"").trim();
- const page=nome==="Mines"?"elyzar-mines":nome==="Plinko"?"elyzar-plinko":nome==="Dice"?"elyzar-dice":nome==="Limbo"?"elyzar-limbo":(nome==="Hi-Lo"||nome==="HiLo")?"elyzar-hilo":(nome==="Ruota"||nome==="Wheel")?"elyzar-ruota":nome==="Elyzar Air"?"elyzar-air":nome==="Blackjack 21"?"elyzar-blackjack":nome==="Roulette"?"elyzar-roulette":(nome==="Elyzar 777"||b===document.querySelector("#lbNav button"))?"elyzar-777":null;
+ const page=nome==="Tower"?"elyzar-tower":nome==="Mines"?"elyzar-mines":nome==="Plinko"?"elyzar-plinko":nome==="Dice"?"elyzar-dice":nome==="Limbo"?"elyzar-limbo":(nome==="Hi-Lo"||nome==="HiLo")?"elyzar-hilo":(nome==="Ruota"||nome==="Wheel")?"elyzar-ruota":nome==="Elyzar Air"?"elyzar-air":nome==="Blackjack 21"?"elyzar-blackjack":nome==="Roulette"?"elyzar-roulette":(nome==="Elyzar 777"||b===document.querySelector("#lbNav button"))?"elyzar-777":null;
  if(!page)return;
  e.stopImmediatePropagation();e.preventDefault();
  const d=document.createElement("div");d.id="ez7";
