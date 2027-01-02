@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELYZAR Hi-Lo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 25%,#3a2a08,#150d04 55%,#040201);min-height:100vh;color:#f3d58a;font:900 12px Cinzel,Georgia,serif;text-align:center;padding:env(safe-area-inset-top,0px) 8px calc(20px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:auto}
+h1{font:400 30px Limelight,serif;color:#ffe9ad;text-shadow:0 0 14px #ff9d1f;padding:14px 44px 8px}
+.table{border:3px solid #d9ac52;border-radius:18px;background:radial-gradient(#3d0616,#16010a);box-shadow:inset 0 0 0 1px #f6dc97,0 0 24px #c7851f55;padding:14px;perspective:700px}
+#card{width:150px;height:216px;margin:auto;border-radius:14px;background:linear-gradient(135deg,#fff,#e6ddc8);color:#14080a;font:bold 40px Georgia,serif;display:flex;flex-direction:column;justify-content:space-between;padding:12px;text-align:left;box-shadow:0 12px 26px #000}
+#card b{font-size:90px;align-self:center;line-height:1}#card.red{color:#c0102b}#card span:last-child{align-self:flex-end;transform:rotate(180deg)}
+#card.flip{animation:flip .45s ease-out}@keyframes flip{from{transform:rotateY(180deg) scale(1.15);filter:brightness(2)}}
+#card.win{box-shadow:0 0 34px 10px #3dff8a}#card.lose{box-shadow:0 0 34px 10px #ff2a45;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+#mult{font:400 40px Limelight,serif;color:#fff;margin-top:12px;text-shadow:0 0 14px #ffc030}
+#res{min-height:20px;margin-top:4px}
+.row{display:flex;gap:6px;margin:8px 0;align-items:stretch}
+.row>span{flex:1;border:1px solid #a57c30;border-radius:8px;padding:5px;background:#090305}
+.row b{display:block;font-size:16px;color:#fff}
+button,input{font:inherit;color:#fff;border:1px solid #a57c30;border-radius:9px;background:#1c0a0d;min-height:46px;flex:1;min-width:0;text-align:center}
+input{font-size:17px}button{cursor:pointer}button:disabled{opacity:.35}
+button small{display:block;font-size:11px;color:#fff9;margin-top:3px}
+.hi{background:linear-gradient(#1fb65a,#07532a);min-height:62px}.lo{background:linear-gradient(#e02443,#6a0416);min-height:62px}
+#go{width:100%;min-height:58px;font-size:18px;border:3px solid #ffe29a;border-radius:30px;background:linear-gradient(#ffd23a,#c77f00);color:#240d00}
+#hist{display:flex;gap:4px;overflow:hidden;height:38px}
+#hist i{flex:0 0 30px;border-radius:5px;background:#fff;color:#111;font-style:normal;padding-top:4px;line-height:1.1}#hist i.red{color:#c0102b}
+p{font:11px/1.6 Georgia,serif;opacity:.8;margin-top:8px}
+</style></head><body><main>
+<h1>ELYZAR HI-LO</h1>
+<div class="table"><div id="card"></div><div id="mult">1.00x</div><div id="res" aria-live="polite">Scegli la puntata e inizia</div></div>
+<div class="row"><span>Crediti<b id="cr"></b></span><span>Incasso<b id="cash">0</b></span><span>Serie record<b id="rec">0</b></span></div>
+<div class="row"><button class="hi" id="hi"></button><button class="lo" id="lo"></button></div>
+<div class="row"><button id="red">ROSSO<small></small></button><button id="black">NERO<small></small></button><button id="skip"></button></div>
+<div class="row"><button data-k="h">½</button><input id="amt" type="number" inputmode="numeric" min="1" value="10" aria-label="Puntata"><button data-k="d">×2</button></div>
+<button id="go"></button>
+<div class="row"><button id="snd">Audio sì</button></div>
+<div id="hist"></div>
+<p>Ogni carta è estratta da un mazzo intero, indipendente dalle precedenti. L’asso è la più bassa, il re la più alta. Ritorno teorico: 97%.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),R=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],S=['♠','♥','♦','♣'];
+let cred=1000,g=null,card,rec=0,mute=false,busy=false,ac,hist=[];
+const rnd=n=>{const a=new Uint32Array(1),max=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n};
+const draw=()=>({r:rnd(13),s:rnd(4)}),red=c=>c.s==1||c.s==2;
+try{const v=localStorage.getItem('elyzar_demo');if(v!==null)cred=+v;g=JSON.parse(localStorage.getItem('elyzar_hilo'))}catch(e){}
+card=g?g.card:draw();
+const save=()=>{try{localStorage.setItem('elyzar_demo',cred);g?localStorage.setItem('elyzar_hilo',JSON.stringify(g)):localStorage.removeItem('elyzar_hilo')}catch(e){}};
+function tone(f,d=.1,type='triangle'){if(mute)return;ac=ac||new AudioContext();const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;q.gain.setValueAtTime(.12,t);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q).connect(ac.destination);o.start();o.stop(t+d)}
+const stake=()=>Math.floor(+$('#amt').value)||0;
+const mult=()=>g&&g.n?Math.floor(97*g.prod)/100:1;
+const cashValue=()=>g&&g.n?Math.floor(g.bet*mult()*100)/100:0;
+// probabilità di ogni scelta
+function odds(){const r=card.r;return{
+ hi:r==0?{t:'PIÙ ALTA',p:12/13,ok:c=>c.r>0}:r==12?{t:'UGUALE',p:1/13,ok:c=>c.r==12}:{t:'ALTA O UGUALE',p:(13-r)/13,ok:c=>c.r>=r},
+ lo:r==12?{t:'PIÙ BASSA',p:12/13,ok:c=>c.r<12}:r==0?{t:'UGUALE',p:1/13,ok:c=>c.r==0}:{t:'BASSA O UGUALE',p:(r+1)/13,ok:c=>c.r<=r},
+ red:{p:.5,ok:red},black:{p:.5,ok:c=>!red(c)}}}
+function show(cls=''){const el=$('#card');el.className='';void el.offsetWidth;el.className=(red(card)?'red ':'')+cls;el.innerHTML=`<span>${R[card.r]}</span><b>${S[card.s]}</b><span>${R[card.r]}</span>`}
+function ui(){const o=odds(),base=g?g.prod:1,nx=p=>(Math.floor(97*base/p)/100).toFixed(2)+'x';
+ $('#cr').textContent=Math.round(cred*100)/100;$('#cash').textContent=cashValue();$('#rec').textContent=rec;$('#mult').textContent=mult().toFixed(2)+'x';
+ for(const k of['hi','lo'])$('#'+k).innerHTML=`${k=='hi'?'▲':'▼'} ${o[k].t}<small>${nx(o[k].p)} · ${Math.round(o[k].p*100)}%</small>`;
+ for(const k of['red','black'])$('#'+k+' small').textContent=nx(.5);
+ ['hi','lo','red','black'].forEach(k=>$('#'+k).disabled=!g||busy);
+ $('#skip').textContent=g?'Salta ('+g.skip+')':'Cambia carta';$('#skip').disabled=busy||(g&&!g.skip);
+ $('#go').textContent=g?(g.n?'INCASSA '+cashValue():'ANNULLA PUNTATA'):'INIZIA';$('#go').disabled=busy;
+ $('#amt').disabled=!!g;document.querySelectorAll('[data-k]').forEach(b=>b.disabled=!!g)}
+function push(){hist.unshift(card);hist.length=Math.min(hist.length,12);$('#hist').innerHTML=hist.map(c=>`<i class="${red(c)?'red':''}">${R[c.r]}<br>${S[c.s]}</i>`).join('')}
+function guess(k){if(!g||busy)return;const o=odds()[k];push();card=draw();const win=o.ok(card);
+ if(win){g.prod/=o.p;g.n++;g.card=card;rec=Math.max(rec,g.n);$('#res').textContent='Giusto! Serie '+g.n;tone(600+g.n*90,.15)}
+ else{$('#res').textContent='Sbagliato: perdi '+g.bet;g=null;tone(110,.5,'sawtooth')}
+ save();show('flip '+(win?'win':'lose'));busy=true;ui();setTimeout(()=>{busy=false;if(!g&&cred<1){cred=1000;save()}ui()},500)}
+['hi','lo','red','black'].forEach(k=>$('#'+k).onclick=()=>guess(k));
+$('#skip').onclick=()=>{if(busy||(g&&!g.skip))return;push();card=draw();if(g){g.skip--;g.card=card;save()}tone(500);show('flip');ui()};
+$('#go').onclick=()=>{if(busy)return;
+ if(g){const w=g.n?cashValue():g.bet;cred=Math.round((cred+w)*100)/100;$('#res').textContent=g.n?'Incassati '+w:'Puntata restituita';if(g.n){tone(900);setTimeout(()=>tone(1350,.25),100)}g=null}
+ else{const v=stake();if(v<1||v>cred){$('#res').textContent='Puntata non valida';return}cred-=v;g={bet:v,prod:1,n:0,skip:5,card};$('#res').textContent='Alta, bassa o colore?';tone(800)}
+ save();ui()};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('#amt').value=Math.max(1,Math.floor(b.dataset.k=='h'?stake()/2:stake()*2))});
+$('#snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Audio no':'Audio sì'};
+show();ui();
+</script></body></html>
